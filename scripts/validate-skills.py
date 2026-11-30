@@ -4587,9 +4587,9 @@ def installer_body(text: str) -> str:
 # Counting the target tree instead of the source is what made the installer
 # report a consumer's 40 mirrored directories as 40 freshly installed skills.
 INSTALLER_BODY_REQUIRED = {
-    "sh": ("--force-local", "$SRC_SKILL_NAMES", "$SRC_FILES", "sha256_of",
+    "sh": ("--force-local", "$SRC_SKILL_NAMES", "$SRC_FILES", "sha256_of", "L_GEVITY_SKILLS_REPO",
            "previous_files", "KNOWN_MEMFILES", "KNOWN_SKILL_DIRS"),
-    "ps1": ("$SrcSkillNames.Count", "$SrcFiles.Count", "Get-FileHash",
+    "ps1": ("$SrcSkillNames.Count", "$SrcFiles.Count", "Get-FileHash", "L_GEVITY_SKILLS_REPO",
             "Get-PreviousFiles", "KnownMemFiles", "KnownSkillDirs"),
 }
 INSTALLER_DEFAULT_REF_RE = {

@@ -13,6 +13,7 @@ other part of this skill: the lead holds the rest.
   "attempt": 1,
   "base_commit": "3f9c2e1",
   "head_commit": "8a1d4b0",
+  "worktree_path": "/workspace/isolated-worktrees/agent-a",
   "requirements": ["REQ-12"],
   "decisions": [{"id": "D-4", "summary": "Validate at the HTTP boundary", "ref": "issue #42"}],
   "assumptions": ["Order totals are integers in cents"],
@@ -26,6 +27,14 @@ other part of this skill: the lead holds the rest.
   "integration_ready": true
 }
 ```
+
+`worktree_path` is optional lifecycle metadata. An implementer reports the
+absolute path of its isolated Git worktree when the runtime provides one. If
+the runtime uses the shared workspace, omit the field. A reported path requires
+`head_commit`. Existing `alchemy-handoff/1` records without `worktree_path`
+remain valid. The lead registers a reported path only after
+the hand-off check accepts it, and removes it only after integration passes the
+worktree lifecycle checks.
 
 Evidence and finding IDs start with the package ID and a hyphen, as `P1-E1`
 and `P1-F1`, so the lead copies them into the ledger unchanged: the ledger

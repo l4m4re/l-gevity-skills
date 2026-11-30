@@ -19,6 +19,7 @@ trap 'rm -rf "$WORK"' EXIT
 for name in $(env | grep -oE '^(UNSTOPPABLE_CODE|CANOPY)_[A-Za-z0-9_]*' || true); do
   unset "$name"
 done
+unset L_GEVITY_SKILLS_REPO L_GEVITY_SKILLS_REF || true
 
 fails=0
 checks=0
@@ -143,6 +144,9 @@ for agent in claude codex gemini grok; do
     "$(grep -oE '"version": [0-9]+' "$LOCK" | grep -oE '[0-9]+')" "2"
   check "lock names the agent" \
     "$(grep -oE '"agent": "[a-z]+"' "$LOCK" | cut -d'"' -f4)" "$agent"
+  check "lock records the default source repository" \
+    "$(grep -oE '"repository": "[^"]+"' "$LOCK" | head -n 1 | cut -d'"' -f4)" \
+    "https://github.com/l-gevity/l-gevity-skills.git"
   check "one hash per installed file" \
     "$(grep -cE '"[^"]+": "[0-9a-f]{64}"' "$LOCK")" "$EXPECT_FILES"
 
@@ -167,6 +171,33 @@ for agent in claude codex gemini grok; do
   fi
   echo
 done
+
+# --- A fork commit can be installed with accurate source and ref metadata ---
+echo "== fork source override is recorded in the lock =="
+T="$WORK/consumer-fork-source"
+mkdir -p "$T"
+FORK_REF="0123456789abcdef0123456789abcdef01234567"
+( cd "$T" && \
+  L_GEVITY_SKILLS_REPO="l4m4re/l-gevity-skills" \
+  L_GEVITY_SKILLS_REF="$FORK_REF" \
+  bash "$REPO_ROOT/.install/install-codex.sh" ) > "$WORK/fork-source.log" 2>&1
+check "fork install exit status" "$?" "0"
+LOCK="$T/.agents/skills/l-gevity-skills.lock.json"
+check "lock records the fork repository" \
+  "$(grep -oE '"repository": "[^"]+"' "$LOCK" | head -n 1 | cut -d'"' -f4)" \
+  "https://github.com/l4m4re/l-gevity-skills.git"
+check "lock records the exact fork ref" \
+  "$(grep -oE '"ref": "[^"]+"' "$LOCK" | head -n 1 | cut -d'"' -f4)" "$FORK_REF"
+echo
+
+# --- Reject malformed source overrides before downloading anything ---
+T="$WORK/consumer-invalid-fork-source"
+mkdir -p "$T"
+( cd "$T" && L_GEVITY_SKILLS_REPO="../l-gevity/l-gevity-skills" \
+  bash "$REPO_ROOT/.install/install-codex.sh" ) > "$WORK/invalid-fork-source.log" 2>&1
+check "invalid source override rejected" "$?" "2"
+check "invalid override wrote no skills" "$([ -e "$T/.agents/skills" ] && echo yes || echo no)" "no"
+echo
 
 # --- A recorded hash matches the bytes actually installed ---
 echo "== recorded hashes describe the installed bytes =="

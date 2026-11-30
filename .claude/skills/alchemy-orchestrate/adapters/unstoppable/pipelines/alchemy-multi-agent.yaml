@@ -298,7 +298,7 @@ pipeline:
           uses: builtin/request-input
           with:
             title: Execute this ALCHEMY plan?
-            message: '${{ needs.plan_check.outputs.summary }}. Plan: ${{ needs.plan_check.outputs.plan_file }}. Check report: ${{ needs.plan_check.outputs.report_file }}. The summary lists the rework extension and every authorization; approving the plan approves them. Both continue choices launch the planned sub-agents in this worktree. continue-attended: you watch the run until the pull request approval. continue-unattended: nobody watches, so the plan must set execution.unattended, and execution starts only on a passing preflight. A plan that sets execution.unattended needs a passing preflight under either choice. Stop ends the run.'
+            message: '${{ needs.plan_check.outputs.summary }}. Plan: ${{ needs.plan_check.outputs.plan_file }}. Check report: ${{ needs.plan_check.outputs.report_file }}. The summary lists the rework extension and every authorization; approving the plan approves them. This also authorizes removal only of run-registered package worktrees after they are clean and integrated; failed, dirty, unintegrated, and other worktrees are retained. Both continue choices launch the planned sub-agents in this worktree. continue-attended: you watch the run until the pull request approval. continue-unattended: nobody watches, so the plan must set execution.unattended, and execution starts only on a passing preflight. A plan that sets execution.unattended needs a passing preflight under either choice. Stop ends the run.'
             fields: '[{"key":"decision","label":"Decision","type":"choice","options":["continue-attended","continue-unattended","stop"],"required":true}]'
 
     # Whether the run proceeds unattended is the human's choice at approve_plan; any
@@ -385,10 +385,10 @@ pipeline:
               - Plan check: ${{ needs.plan_check.outputs.summary }}
               - Preflight: ${{ needs.preflight_check.outputs.summary }}
 
-              Read `<skills>/alchemy-orchestrate/SKILL.md` and its references, then carry out section 4 steps 5 to 7. Do not re-plan; a plan that cannot run as written is BLOCKED.
+              Read `<skills>/alchemy-orchestrate/SKILL.md` and its references, then carry out section 4 steps 5 to 7. Before spawning the first package, run `python <skills>/alchemy-orchestrate/scripts/worktree_lifecycle.py --root . begin --run-dir <run directory>`. Do not re-plan; a plan that cannot run as written is BLOCKED.
               - ${{ env.SPAWN_NOTE }}
               - Save the last hand-off of every package, `lead` packages included, as `<run directory>/handoffs/<package id>.json`, and move superseded attempts to `<run directory>/handoffs/superseded/`. Check each on receipt with the `handoff` command and `--root` set to the workspace it describes, and follow governance section 4 within the profile's budgets. ${{ env.CHECK_NOTE }}
-              - Integrate accepted packages in wave order into this worktree's branch, commit, and record evidence on the integrated head: ${{ env.EVIDENCE_NOTE }} Leave nothing uncommitted outside the run directory. Do not push, open a pull request, or merge.
+              - On each accepted hand-off, register its `worktree_path` when present using the command in governance section 4. Integrate accepted packages in wave order into this worktree's branch, commit, and record evidence on the integrated head: ${{ env.EVIDENCE_NOTE }}, then run `python <skills>/alchemy-orchestrate/scripts/worktree_lifecycle.py --root . complete` with the package attempt, run directory, and integrated head. Report every retained path and reason. On failure or interruption, run `python <skills>/alchemy-orchestrate/scripts/worktree_lifecycle.py --root . recover --run-dir <run directory>`; this is read-only. Leave nothing uncommitted outside the run directory. Do not push, open a pull request, or merge.
 
               Return status INTEGRATED when every package was accepted and integrated, BLOCKED when work cannot continue without a human decision, or ESCALATE when a bound was reached; head_commit; integrated_heads; and a report with the execution block, each hand-off verdict, commands with exit codes, and what was not done.
 

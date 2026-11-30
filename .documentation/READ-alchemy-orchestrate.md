@@ -8,6 +8,7 @@ This skill decides whether one agent or several should do the work, then checks 
 - **Capabilities follow the task.** Architecture, implementation, and verification do not need permanent agent roles.
 - **Contracts precede dependent work.** Packages name their owner, allowed files, prerequisites, and acceptance checks.
 - **Evidence decides.** A hand-off saying “tests pass” needs commands, results, and file fingerprints the receiver can check.
+- **Worktrees stay recoverable.** Clean package worktrees are removed only after integration; failed or uncertain worktrees remain discoverable for recovery.
 
 Parallel packages must not write the same files. Reviewers do not review their own work. Delegation, retries, and corrections have explicit bounds, and each agent stops at its own budget of turns and tool calls.
 
@@ -37,4 +38,4 @@ An export feature needs a backend endpoint and a frontend screen. Agree on the r
 
 [Full skill](../.claude/skills/alchemy-orchestrate/SKILL.md)
 
-<!-- skill-revision: 96068e2c48a8 -->
+<!-- skill-revision: d111450239f4 -->

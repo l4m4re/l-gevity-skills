@@ -3,6 +3,7 @@
 # Usage: curl -fsSL https://raw.githubusercontent.com/l-gevity/l-gevity-skills/main/.install/install-codex.sh | bash
 # Installs the release this script belongs to (DEFAULT_REF below).
 # Another version: curl -fsSL <same url> | L_GEVITY_SKILLS_REF=<branch|tag|commit> bash
+# Choose a fork or mirror with L_GEVITY_SKILLS_REPO=<owner/repository>.
 # Unreleased work: L_GEVITY_SKILLS_REF=main. Remove an install with .install/uninstall.sh.
 #
 # Lock format v2 records a sha256 for every file it writes, and a later run
@@ -25,7 +26,11 @@ PRIMARY_SKILLS_DIR=".agents/skills"
 ADAPTER_RUNTIME="codex"
 # --- end agent profile ---
 
-REPO="l-gevity/l-gevity-skills"
+REPO="${L_GEVITY_SKILLS_REPO:-l-gevity/l-gevity-skills}"
+if [[ ! "$REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+  echo "Error: L_GEVITY_SKILLS_REPO must be owner/repository." >&2
+  exit 2
+fi
 # The release this script ships with. A release bump changes it together with
 # package.json; scripts/validate-skills.py fails while the two differ.
 DEFAULT_REF="v5.9.0"

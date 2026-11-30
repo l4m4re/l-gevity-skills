@@ -1963,7 +1963,12 @@ def _parse_handoff(handoff: Any, report: Report) -> dict[str, Any]:
     parsed["status"] = _enum(handoff, "status", HANDOFF_STATUSES, report, where, pid)
     parsed["attempt"] = _get(handoff, "attempt", "positive", report, where, pid)
     parsed["base_commit"] = _get(handoff, "base_commit", "commit", report, where, pid)
-    _get(handoff, "head_commit", "commit", report, where, pid, required=False)
+    parsed["head_commit"] = _get(handoff, "head_commit", "commit", report, where, pid,
+                                 required=False)
+    parsed["worktree_path"] = _get(handoff, "worktree_path", "str", report, where, pid,
+                                   required=False)
+    if parsed["worktree_path"] and not parsed["head_commit"]:
+        report.add("SCHEMA", f"{where}.head_commit is required when worktree_path is present", pid)
     parsed["requirements"] = _get(handoff, "requirements", "strs", report, where, pid, default=[])
     _get(handoff, "decisions", "list", report, where, pid, required=False)
     _get(handoff, "assumptions", "strs", report, where, pid, required=False)

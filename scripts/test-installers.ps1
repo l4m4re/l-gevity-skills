@@ -19,6 +19,8 @@ $ErrorActionPreference = 'Stop'
 # script-scoped $LASTEXITCODE would shadow the one native commands set, so
 # every exit-status check would read 0.
 $global:LASTEXITCODE = 0
+Remove-Item Env:L_GEVITY_SKILLS_REPO -ErrorAction SilentlyContinue
+Remove-Item Env:L_GEVITY_SKILLS_REF -ErrorAction SilentlyContinue
 
 # The installers add the Unstoppable adapter when the session shows the app.
 # Clear its variables, so every run here starts outside it wherever the suite
@@ -110,15 +112,19 @@ function New-SourceArchive($WorkDir) {
     return $zip
 }
 
-function Invoke-Installer($Exe, $Agent, $ConsumerDir, $Archive, $PathPrefix) {
+function Invoke-Installer($Exe, $Agent, $ConsumerDir, $Archive, $PathPrefix, $Repository = $null, $Ref = $null) {
     $installer = Join-Path $RepoRoot ".install/install-$Agent.ps1"
     $argv = @('-NoProfile')
     if ($IsWindows -or $null -eq $IsWindows) { $argv += @('-ExecutionPolicy', 'Bypass') }
     $argv += @('-File', $installer)
 
     $previous = $env:L_GEVITY_SKILLS_ARCHIVE
+    $previousRepository = $env:L_GEVITY_SKILLS_REPO
+    $previousRef = $env:L_GEVITY_SKILLS_REF
     $previousPath = $env:PATH
     $env:L_GEVITY_SKILLS_ARCHIVE = $Archive
+    if ($Repository) { $env:L_GEVITY_SKILLS_REPO = $Repository }
+    if ($Ref) { $env:L_GEVITY_SKILLS_REF = $Ref }
     if ($PathPrefix) { $env:PATH = $PathPrefix + [System.IO.Path]::PathSeparator + $env:PATH }
     Push-Location $ConsumerDir
     try {
@@ -127,6 +133,8 @@ function Invoke-Installer($Exe, $Agent, $ConsumerDir, $Archive, $PathPrefix) {
     } finally {
         Pop-Location
         $env:L_GEVITY_SKILLS_ARCHIVE = $previous
+        $env:L_GEVITY_SKILLS_REPO = $previousRepository
+        $env:L_GEVITY_SKILLS_REF = $previousRef
         $env:PATH = $previousPath
     }
 }
@@ -222,6 +230,8 @@ function Invoke-Suite($Exe, $ExeLabel) {
             $lock = Get-Content -Raw -LiteralPath $lockPath | ConvertFrom-Json
             Check "lock version 2" $lock.version 2
             Check "lock names the agent" $lock.agent $agent
+            Check "lock records the default source repository" `
+                $lock.source.repository 'https://github.com/l-gevity/l-gevity-skills.git'
             Check "one hash per installed file" (Get-LockHashCount $lockPath) $expectFiles
 
             $runtime = Adapter-RuntimeFor $agent
@@ -244,6 +254,19 @@ function Invoke-Suite($Exe, $ExeLabel) {
                     ($run.Output -match '(?m)^Agent-team adapters: not installed \(Python 3 not found\)') $true
             }
         }
+
+        # --- A fork commit can be installed with accurate source and ref metadata ---
+        Write-Host ""
+        Write-Host "== fork source override is recorded in the lock =="
+        $consumer = Join-Path $work 'consumer-fork-source'
+        New-Item -ItemType Directory -Path $consumer -Force | Out-Null
+        $forkRef = '0123456789abcdef0123456789abcdef01234567'
+        $run = Invoke-Installer $Exe 'codex' $consumer $archive $null 'l4m4re/l-gevity-skills' $forkRef
+        Check "fork install exit status" $run.ExitCode 0
+        $lockPath = Join-Path $consumer '.agents/skills/l-gevity-skills.lock.json'
+        $lock = Get-Content -Raw -LiteralPath $lockPath | ConvertFrom-Json
+        Check "lock records the fork repository" $lock.source.repository 'https://github.com/l4m4re/l-gevity-skills.git'
+        Check "lock records the exact fork ref" $lock.source.ref $forkRef
 
         # --- Recorded hashes describe the installed bytes ---
         Write-Host ""

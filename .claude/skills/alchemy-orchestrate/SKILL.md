@@ -136,7 +136,8 @@ the runtime transcript).
    crosses a subsystem boundary, writes a protected path, or exceeds the
    profile's agent budget. Show packages, owners, and write sets; a blanket
    "fix it all" approves no protected path the human has not seen.
-5. **Spawn ready packages.** Delegate one sub-agent per package with the runtime's
+5. **Spawn ready packages.** Follow governance §4's worktree lifecycle before
+   the first package starts. Delegate one sub-agent per package with the runtime's
    agent tool and its envelope (`alchemy-analyst` or `alchemy-implementer`),
    package, skills, budget, hand-off format
    ([references/handoff.md](references/handoff.md)), and the tool quirks the lead

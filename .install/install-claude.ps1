@@ -2,6 +2,7 @@
 # Usage: iwr -useb https://raw.githubusercontent.com/l-gevity/l-gevity-skills/main/.install/install-claude.ps1 | iex
 # Installs the release this script belongs to ($DefaultRef below).
 # Another version: $env:L_GEVITY_SKILLS_REF = '<branch|tag|commit>' before running
+# Choose a fork or mirror with $env:L_GEVITY_SKILLS_REPO = <owner/repository>.
 # Unreleased work: 'main'. Remove an install with .install/uninstall.ps1.
 #
 # Lock format v2 records a sha256 for every file it writes, and a later run
@@ -24,7 +25,10 @@ $PrimarySkillsDir = '.claude/skills'
 $AdapterRuntime   = 'claude-code'
 # --- end agent profile ---
 
-$Repo           = 'l-gevity/l-gevity-skills'
+$Repo = if ($env:L_GEVITY_SKILLS_REPO) { $env:L_GEVITY_SKILLS_REPO } else { 'l-gevity/l-gevity-skills' }
+if ($Repo -notmatch '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$') {
+    throw 'L_GEVITY_SKILLS_REPO must be owner/repository.'
+}
 # The release this script ships with. A release bump changes it together with
 # package.json; scripts/validate-skills.py fails while the two differ.
 $DefaultRef     = 'v5.9.0'
