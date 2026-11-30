@@ -164,14 +164,20 @@ branch.
 
 For a multi-agent run, the approved plan must state that the lead will remove
 only registered package worktrees after accepted integration, and the approval
-summary must show that effect. Without that approval, recovery is report-only.
+summary must show that effect. After approval, the lead opts in and records that
+authorization with `begin --authorize-cleanup`. Without the recorded opt-in,
+`complete` retains the worktree and recovery is report-only.
 
 Before spawning the first package, the lead records the current Git worktree
 paths in the ignored run directory:
 
 ```text
-python <skills>/alchemy-orchestrate/scripts/worktree_lifecycle.py --root <workspace> begin --run-dir <state_dir>/<run id>
+python <skills>/alchemy-orchestrate/scripts/worktree_lifecycle.py --root <workspace> begin --run-dir <state_dir>/<run id> --authorize-cleanup
 ```
+
+Run `begin` without `--authorize-cleanup` when the approved plan does not
+authorize cleanup. The run state records whether cleanup was opted into and
+when; older run state without this field is treated as unauthorized.
 
 After a hand-off is accepted, register its optional `worktree_path`, package ID,
 attempt, origin (`runtime` or `agent-git`), and `head_commit`. The helper rejects
@@ -193,7 +199,8 @@ After the package is integrated and its integrated commit recorded, run:
 python <skills>/alchemy-orchestrate/scripts/worktree_lifecycle.py --root <workspace> complete --run-dir <state_dir>/<run id> --package <id> --attempt <n> --integrated-head <commit>
 ```
 
-The helper removes a worktree only when its current head still matches the
+The helper first requires the run's recorded cleanup opt-in. It removes a
+worktree only when its current head still matches the
 registered head, the worktree has no tracked or untracked changes, and that
 commit is an ancestor of the integrated head. It writes `cleanup_pending`
 before calling plain `git worktree remove`; it never uses `--force` or deletes

@@ -174,6 +174,10 @@ def _load_run(root: Path, run_dir: Path) -> dict[str, Any]:
         isinstance(path, str) for path in state["baseline_paths"]
     ):
         raise LifecycleError("run state has invalid baseline worktree paths")
+    if "cleanup_authorized" in state and not isinstance(state["cleanup_authorized"], bool):
+        raise LifecycleError("run state has invalid cleanup authorization")
+    # Older run-state records fail closed: cleanup must be explicitly opted in.
+    state.setdefault("cleanup_authorized", False)
     return state
 
 
@@ -219,7 +223,7 @@ def _load_records(run_dir: Path) -> list[dict[str, Any]]:
     return records
 
 
-def begin(root: Path, run_dir: Path) -> dict[str, Any]:
+def begin(root: Path, run_dir: Path, authorize_cleanup: bool = False) -> dict[str, Any]:
     if not RUN_ID_RE.fullmatch(run_dir.name):
         raise LifecycleError("run ID must contain only letters, digits, dot, underscore, or hyphen")
     _ensure_ignored(root, run_dir)
@@ -227,7 +231,16 @@ def begin(root: Path, run_dir: Path) -> dict[str, Any]:
     if state_path.exists():
         state = _load_run(root, run_dir)
         _load_records(run_dir)
-        return {"state": "already_started", "run_id": state["run_id"], "baseline_count": len(state["baseline_paths"])}
+        if authorize_cleanup and not state["cleanup_authorized"]:
+            state["cleanup_authorized"] = True
+            state["cleanup_authorized_at"] = _timestamp()
+            _write_json(state_path, state)
+        return {
+            "state": "already_started",
+            "run_id": state["run_id"],
+            "baseline_count": len(state["baseline_paths"]),
+            "cleanup_authorized": state["cleanup_authorized"],
+        }
 
     entries = _worktree_entries(root)
     state = {
@@ -237,10 +250,17 @@ def begin(root: Path, run_dir: Path) -> dict[str, Any]:
         "base_commit": _git(root, ["rev-parse", "HEAD"]).stdout.strip(),
         "started_at": _timestamp(),
         "baseline_paths": sorted({str(entry["path"]) for entry in entries if entry.get("path")}),
+        "cleanup_authorized": authorize_cleanup,
+        "cleanup_authorized_at": _timestamp() if authorize_cleanup else None,
     }
     run_dir.mkdir(parents=True, exist_ok=True)
     _write_json(state_path, state)
-    return {"state": "started", "run_id": state["run_id"], "baseline_count": len(state["baseline_paths"])}
+    return {
+        "state": "started",
+        "run_id": state["run_id"],
+        "baseline_count": len(state["baseline_paths"]),
+        "cleanup_authorized": state["cleanup_authorized"],
+    }
 
 
 def _absolute_worktree_path(root: Path, value: str) -> Path:
@@ -357,6 +377,11 @@ def complete(root: Path, run_dir: Path, package: str, attempt: int, integrated_h
         raise LifecycleError("worktree record has an unknown lifecycle state")
     if record["state"] in {"removed", "absent", "missing"}:
         return {"state": record["state"], "package": package, "attempt": attempt, "path": record["path"]}
+    if not run["cleanup_authorized"]:
+        reason = "run has no recorded cleanup authorization; worktree retained"
+        record.update(state="retained", reason=reason, updated_at=_timestamp())
+        _write_json(record_path, record)
+        return {"state": "retained", "package": package, "attempt": attempt, "path": record["path"], "reason": reason}
 
     integrated = _full_commit(root, integrated_head)
     if record["state"] == "cleanup_pending":
@@ -459,6 +484,11 @@ def _parser() -> argparse.ArgumentParser:
 
     start = commands.add_parser("begin", help="record the run baseline before starting agents")
     start.add_argument("--run-dir", required=True)
+    start.add_argument(
+        "--authorize-cleanup",
+        action="store_true",
+        help="record the approved plan's opt-in to remove eligible registered package worktrees",
+    )
 
     add = commands.add_parser("register", help="record one package worktree after its hand-off")
     add.add_argument("--run-dir", required=True)
@@ -485,7 +515,7 @@ def main(argv: list[str] | None = None) -> int:
         root = _repo_root(args.root)
         run_dir = _run_dir(root, args.run_dir)
         if args.command == "begin":
-            result = begin(root, run_dir)
+            result = begin(root, run_dir, args.authorize_cleanup)
         elif args.command == "register":
             result = register(root, run_dir, args.package, args.attempt, args.path, args.origin, args.expected_head)
         elif args.command == "complete":

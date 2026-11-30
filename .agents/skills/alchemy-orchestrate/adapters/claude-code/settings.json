@@ -5,6 +5,8 @@
       "Bash(python3 {{ skills.roots[*] }}/alchemy-orchestrate/scripts/check_orchestration.py *)"
     ],
     "ask": [
+      "Bash(python {{ skills.roots[*] }}/alchemy-orchestrate/scripts/worktree_lifecycle.py * complete *)",
+      "Bash(python3 {{ skills.roots[*] }}/alchemy-orchestrate/scripts/worktree_lifecycle.py * complete *)",
       "Bash(git push *)",
       "Bash(gh pr create *)",
       "Bash(git clean *)"

@@ -58,8 +58,11 @@ class WorktreeLifecycle(unittest.TestCase):
             return {}
         return json.loads(result.stdout)
 
-    def begin(self) -> dict:
-        return self.lifecycle("begin", "--run-dir", self.run_dir)
+    def begin(self, *, authorize_cleanup: bool = False) -> dict:
+        args = ["begin", "--run-dir", self.run_dir]
+        if authorize_cleanup:
+            args.append("--authorize-cleanup")
+        return self.lifecycle(*args)
 
     def add_worktree(self, package: str, *, commit: bool = True) -> tuple[Path, str]:
         path = self.scratch / "worktrees" / package
@@ -91,7 +94,7 @@ class WorktreeLifecycle(unittest.TestCase):
         )
 
     def test_successful_integrated_worktree_is_removed(self) -> None:
-        self.begin()
+        self.begin(authorize_cleanup=True)
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
         integrated = self.integrate(path)
@@ -115,7 +118,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertTrue(path.exists())
 
     def test_interrupted_cleanup_retry_finishes_record_after_path_is_gone(self) -> None:
-        self.begin()
+        self.begin(authorize_cleanup=True)
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
         integrated = self.integrate(path)
@@ -145,7 +148,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertEqual(record["head_commit"], head)
 
     def test_missing_record_does_not_remove_a_later_worktree_reusing_the_path(self) -> None:
-        self.begin()
+        self.begin(authorize_cleanup=True)
         path, head = self.add_worktree("P1", commit=False)
         self.register("P1", path, head)
         git(self.root, "worktree", "remove", str(path))
@@ -160,7 +163,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertIn(str(path.resolve()), git(self.root, "worktree", "list", "--porcelain"))
 
     def test_dirty_worktree_is_retained(self) -> None:
-        self.begin()
+        self.begin(authorize_cleanup=True)
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
         integrated = self.integrate(path)
@@ -174,7 +177,7 @@ class WorktreeLifecycle(unittest.TestCase):
 
     def test_unintegrated_unique_commit_is_retained(self) -> None:
         base = git(self.root, "rev-parse", "HEAD")
-        self.begin()
+        self.begin(authorize_cleanup=True)
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
 
@@ -185,7 +188,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertEqual(git(path, "rev-parse", "HEAD"), head)
 
     def test_multiple_worktrees_can_be_cleaned_concurrently(self) -> None:
-        self.begin()
+        self.begin(authorize_cleanup=True)
         first_path, first_head = self.add_worktree("P1")
         second_path, second_head = self.add_worktree("P2")
         self.register("P1", first_path, first_head)
@@ -201,7 +204,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertFalse(second_path.exists())
 
     def test_repeated_cleanup_is_idempotent(self) -> None:
-        self.begin()
+        self.begin(authorize_cleanup=True)
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
         integrated = self.integrate(path)
@@ -223,7 +226,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertIn(str(path.resolve()), git(self.root, "worktree", "list", "--porcelain"))
 
     def test_replaced_worktree_at_same_path_is_retained(self) -> None:
-        self.begin()
+        self.begin(authorize_cleanup=True)
         path = self.scratch / "worktrees" / "P1"
         path.parent.mkdir(parents=True)
         git(self.root, "worktree", "add", "--quiet", "--detach", str(path), "HEAD")
@@ -242,7 +245,7 @@ class WorktreeLifecycle(unittest.TestCase):
     def test_symlink_retargeted_to_baseline_worktree_is_retained(self) -> None:
         baseline = self.scratch / "user worktree"
         git(self.root, "worktree", "add", "--quiet", "-b", "user/long-lived", str(baseline), "HEAD")
-        self.begin()
+        self.begin(authorize_cleanup=True)
         path = self.scratch / "worktrees" / "P1"
         path.parent.mkdir(parents=True)
         git(self.root, "worktree", "add", "--quiet", "--detach", str(path), "HEAD")
@@ -269,6 +272,23 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertEqual(result["unregistered_worktrees"][0]["path"], str(path.resolve()))
         self.assertFalse(result["cleanup_performed"])
         self.assertTrue(path.exists())
+
+    def test_cleanup_requires_recorded_opt_in_and_can_resume_after_approval(self) -> None:
+        self.begin()
+        path, head = self.add_worktree("P1")
+        self.register("P1", path, head)
+        integrated = self.integrate(path)
+
+        result = self.complete("P1", integrated)
+
+        self.assertEqual(result["state"], "retained")
+        self.assertIn("no recorded cleanup authorization", result["reason"])
+        self.assertTrue(path.exists())
+
+        authorization = self.begin(authorize_cleanup=True)
+        self.assertTrue(authorization["cleanup_authorized"])
+        self.assertEqual(self.complete("P1", integrated)["state"], "removed")
+        self.assertFalse(path.exists())
 
 
 if __name__ == "__main__":
