@@ -8,7 +8,7 @@ This skill decides whether one agent or several should do the work, then checks 
 - **Capabilities follow the task.** Architecture, implementation, and verification do not need permanent agent roles.
 - **Contracts precede dependent work.** Packages name their owner, allowed files, prerequisites, and acceptance checks.
 - **Evidence decides.** A hand-off saying “tests pass” needs commands, results, and file fingerprints the receiver can check.
-- **Worktrees stay recoverable.** Clean package worktrees are removed only after integration; failed or uncertain worktrees remain discoverable for recovery.
+- **Package worktrees clean up automatically.** After integration and verification, Alchemy removes registered worktrees that pass the safety checks; failed or uncertain worktrees remain for recovery.
 
 Parallel packages must not write the same files. Reviewers do not review their own work. Delegation, retries, and corrections have explicit bounds, and each agent stops at its own budget of turns and tool calls.
 
@@ -24,7 +24,7 @@ flowchart LR
 
 1. Describe the change and identify work that can proceed independently. Keep shared contracts ahead of their consumers.
 2. Check that the runtime which will execute the plan can spawn and wait for agents before anyone approves a delegated plan, and never plan orchestration for a `SKIP` or `DIRECT` route. Then define and mechanically check the execution plan. For an unattended run, prove required tools, accounts, data, and escalation paths work before starting.
-3. Start dependency-ready packages after their prerequisites are accepted and integrated; keep wave barriers when the runtime cannot safely stream completions or inputs are shared. Check hand-offs against actual files and verify acceptance criteria on the final combined revision. The lead runs each check once there and keeps its output; reviewers read that output instead of running the same checks again.
+3. Record the worktree baseline before spawning. Start dependency-ready packages after their prerequisites are accepted and integrated; keep wave barriers when the runtime cannot safely stream completions or inputs are shared. Check hand-offs against actual files. For Codex, capture the package's `spawn_agent` result `agent_id` and pass it to lifecycle registration whether or not a path is reported. The helper locates only a new worktree whose `codex-thread.json.ownerThreadId` exactly matches that ID; when the path is omitted, the accepted head must uniquely match a new candidate beyond the integration baseline. A reported path is checked against the same ownership metadata. Matching the head or a Codex marker alone does not establish package ownership. Other adapters must report the path or preserve it as uncertain. Verify acceptance criteria on the final combined revision. The lead cleans registered worktrees immediately after successful verification; ambiguous or unsafe paths remain for recovery without interrupting the Goal.
 
 One integration reviewer covers what package reviews did not; a second provider is added only for a named, distinct risk. Correction reviewers receive a diff from the last reviewed head, the findings it answers, and current check evidence. Opt-in command reuse shares an execution only within one recorder invocation for repeat-safe checks with stable inputs; each criterion retains its own record.
 
@@ -38,4 +38,4 @@ An export feature needs a backend endpoint and a frontend screen. Agree on the r
 
 [Full skill](../.claude/skills/alchemy-orchestrate/SKILL.md)
 
-<!-- skill-revision: d111450239f4 -->
+<!-- skill-revision: 934ef5cd6acc -->

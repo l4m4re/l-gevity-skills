@@ -136,35 +136,34 @@ the runtime transcript).
    crosses a subsystem boundary, writes a protected path, or exceeds the
    profile's agent budget. Show packages, owners, and write sets; a blanket
    "fix it all" approves no protected path the human has not seen.
-5. **Spawn ready packages.** Follow governance §4's worktree lifecycle before
-   the first package starts. Delegate one sub-agent per package with the runtime's
-   agent tool and its envelope (`alchemy-analyst` or `alchemy-implementer`),
-   package, skills, budget, hand-off format
-   ([references/handoff.md](references/handoff.md)), and the tool quirks the lead
-   knows that bear on its commands. Use `plan --completed <id>
-   --running <id>` per [references/contracts.md](references/contracts.md) to
-   release dependencies after acceptance and integration. Stream only with
-   individual completion events and immutable inputs for in-flight packages;
-   otherwise use the printed waves. Contracts go first. Keep the lead active
-   until every spawned agent finishes. Each writer starts from the plan's base
-   or an integrated head in an isolated workspace when available, and touches
-   only its write set. Delegated agents never delegate. Without spawning,
-   re-plan as `single-agent` and report the limitation.
-6. **Receive hand-offs.** Save each package's closing JSON hand-off unedited
-   under `state_dir`, from the agent tool's reply or, with
-   `scripts/extract_handoff.py`, its transcript, never from a runtime output
-   file. Before anyone
-   changes the workspace, run `check_orchestration.py handoff <handoff.json>
-   --plan <plan.json> --root <workspace>`, and read each changed file against
-   the claims: the check proves digests, not meaning. `ACCEPT` continues;
-   `REJECT`, `STALE`, `RETRY`, and `ESCALATE` follow
-   [references/governance.md](references/governance.md) §4.
-7. **Integrate.** The lead merges accepted packages in dependency order, resolves
-   conflicts by serializing, records the plan's command criteria and the
-   profile's verification commands once on the integrated head with
-   `scripts/record_evidence.py` (no selection flag, or `--criterion` per
-   command criterion), and records that head in the plan's
-   `base.integrated` so dependents may start from it.
+5. **Spawn ready packages.** Run governance §4 `begin` before spawning. Delegate
+   one agent per package through the runtime with its envelope, package, skills,
+   budget, hand-off format ([references/handoff.md](references/handoff.md)), and
+   relevant tool constraints. Use `plan --completed <id> --running <id>` per
+   [references/contracts.md](references/contracts.md) after acceptance and
+   integration. Stream only with per-agent completion events and immutable
+   in-flight inputs; otherwise use printed waves. Contracts go first. Keep the
+   lead active through every hand-off. Writers start from the plan base or an
+   integrated head, use an isolated workspace when available, and touch only
+   their write set. Delegated agents never delegate. If the runtime cannot
+   spawn, re-plan `single-agent` and report the limitation.
+6. **Receive hand-offs.** Save each closing JSON hand-off unedited under
+   `state_dir` from the agent reply or `scripts/extract_handoff.py` transcript,
+   never from a runtime output file. Before workspace changes, run
+   `check_orchestration.py handoff <handoff.json> --plan <plan.json> --root
+   <workspace>`, then read changed files against the claims: the check proves
+   digests, not meaning. On `ACCEPT`, register the worktree before integration
+   per governance §4. Without a path, require verified ownership metadata and
+   a unique accepted-head match.
+   Preserve and report `not_found`, `ambiguous`, or `uncertain`
+   results. `REJECT`, `STALE`, `RETRY`, and `ESCALATE` follow governance §4.
+7. **Integrate.** Merge accepted packages in dependency order; serialize
+   conflicts. Record plan criteria and profile verification commands on the
+   integrated head with `scripts/record_evidence.py` (no selection flag, or
+   `--criterion` per command criterion), then add that head to `base.integrated`
+   before dependents start. Immediately after integration and verification
+   pass, run governance §4 `complete` for every registered worktree; report
+   retained paths and continue without a cleanup prompt.
 8. **Verify independently.** Verifiers read the requirements, the integrated
    diff, the tests, and those evidence logs, and cite the records; they run a
    command only where no record covers a criterion or to test a suspected

@@ -32,9 +32,12 @@ other part of this skill: the lead holds the rest.
 absolute path of its isolated Git worktree when the runtime provides one. If
 the runtime uses the shared workspace, omit the field. A reported path requires
 `head_commit`. Existing `alchemy-handoff/1` records without `worktree_path`
-remain valid. The lead registers a reported path only after
-the hand-off check accepts it, and removes it only after integration passes the
-worktree lifecycle checks.
+remain valid. After the hand-off check accepts the record, the lead registers
+the path. If an adapter supports discovery without a reported path, it must
+verify runtime ownership and a unique match for `head_commit`; matching the
+head alone is insufficient. Otherwise the path must be reported. If ownership
+is ambiguous or cannot be verified, the lead preserves the paths and reports
+why; cleanup runs only after successful integration and verification.
 
 Evidence and finding IDs start with the package ID and a hyphen, as `P1-E1`
 and `P1-F1`, so the lead copies them into the ledger unchanged: the ledger

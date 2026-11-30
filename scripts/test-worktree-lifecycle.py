@@ -58,11 +58,8 @@ class WorktreeLifecycle(unittest.TestCase):
             return {}
         return json.loads(result.stdout)
 
-    def begin(self, *, authorize_cleanup: bool = False) -> dict:
-        args = ["begin", "--run-dir", self.run_dir]
-        if authorize_cleanup:
-            args.append("--authorize-cleanup")
-        return self.lifecycle(*args)
+    def begin(self) -> dict:
+        return self.lifecycle("begin", "--run-dir", self.run_dir)
 
     def add_worktree(self, package: str, *, commit: bool = True) -> tuple[Path, str]:
         path = self.scratch / "worktrees" / package
@@ -75,11 +72,72 @@ class WorktreeLifecycle(unittest.TestCase):
             git(path, "commit", "--quiet", "-m", f"{package} change")
         return path, git(path, "rev-parse", "HEAD")
 
-    def register(self, package: str, path: Path, head: str, *, attempt: int = 1) -> dict:
-        return self.lifecycle(
+    def codex_thread_id(self, package: str) -> str:
+        return f"00000000-0000-7000-8000-0000000000{package[-1]}"
+
+    def add_codex_worktree(
+        self,
+        package: str,
+        *,
+        commit: bool = True,
+        owner_thread_id: str | None = None,
+    ) -> tuple[Path, str]:
+        path = self.scratch / ".codex/worktrees" / f"thread-{package}" / "repo"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        branch = f"alchemy/{package}/1"
+        git(self.root, "worktree", "add", "--quiet", "-b", branch, str(path), "HEAD")
+        if owner_thread_id is None:
+            owner_thread_id = self.codex_thread_id(package)
+        git_dir = Path(git(path, "rev-parse", "--git-dir"))
+        if not git_dir.is_absolute():
+            git_dir = path / git_dir
+        (git_dir / "codex-thread.json").write_text(
+            json.dumps({"version": 1, "ownerThreadId": owner_thread_id}),
+            encoding="utf-8",
+        )
+        if commit:
+            (path / f"{package}.txt").write_text(f"{package}\n", encoding="utf-8")
+            git(path, "add", f"{package}.txt")
+            git(path, "commit", "--quiet", "-m", f"{package} change")
+        return path, git(path, "rev-parse", "HEAD")
+
+    def register(
+        self,
+        package: str,
+        path: Path,
+        head: str,
+        *,
+        attempt: int = 1,
+        origin: str = "runtime",
+        thread_id: str | None = None,
+    ) -> dict:
+        args = [
             "register", "--run-dir", self.run_dir, "--package", package,
-            "--attempt", str(attempt), "--path", str(path), "--origin", "runtime",
+            "--attempt", str(attempt), "--path", str(path), "--origin", origin,
             "--expected-head", head,
+        ]
+        if thread_id is not None:
+            args.extend(["--thread-id", thread_id])
+        return self.lifecycle(
+            *args,
+        )
+
+    def discover(
+        self,
+        package: str,
+        head: str,
+        *,
+        attempt: int = 1,
+        thread_id: str | None = None,
+    ) -> dict:
+        args = [
+            "register", "--run-dir", self.run_dir, "--package", package,
+            "--attempt", str(attempt), "--origin", "codex", "--expected-head", head,
+        ]
+        if thread_id is not None:
+            args.extend(["--thread-id", thread_id])
+        return self.lifecycle(
+            *args,
         )
 
     def integrate(self, path: Path) -> str:
@@ -94,7 +152,7 @@ class WorktreeLifecycle(unittest.TestCase):
         )
 
     def test_successful_integrated_worktree_is_removed(self) -> None:
-        self.begin(authorize_cleanup=True)
+        self.begin()
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
         integrated = self.integrate(path)
@@ -118,7 +176,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertTrue(path.exists())
 
     def test_interrupted_cleanup_retry_finishes_record_after_path_is_gone(self) -> None:
-        self.begin(authorize_cleanup=True)
+        self.begin()
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
         integrated = self.integrate(path)
@@ -148,7 +206,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertEqual(record["head_commit"], head)
 
     def test_missing_record_does_not_remove_a_later_worktree_reusing_the_path(self) -> None:
-        self.begin(authorize_cleanup=True)
+        self.begin()
         path, head = self.add_worktree("P1", commit=False)
         self.register("P1", path, head)
         git(self.root, "worktree", "remove", str(path))
@@ -158,12 +216,15 @@ class WorktreeLifecycle(unittest.TestCase):
 
         result = self.complete("P1", head)
 
-        self.assertEqual(result["state"], "missing")
+        self.assertEqual(result["state"], "retained")
+        self.assertIn("unowned", result["reason"])
         self.assertTrue(path.exists())
         self.assertIn(str(path.resolve()), git(self.root, "worktree", "list", "--porcelain"))
+        recovery = self.lifecycle("recover", "--run-dir", self.run_dir)
+        self.assertIn(str(path.resolve()), [entry["path"] for entry in recovery["unregistered_worktrees"]])
 
     def test_dirty_worktree_is_retained(self) -> None:
-        self.begin(authorize_cleanup=True)
+        self.begin()
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
         integrated = self.integrate(path)
@@ -175,9 +236,25 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertIn("untracked", result["reason"])
         self.assertTrue((path / "untracked.txt").exists())
 
+    def test_ignored_uncommitted_file_is_retained(self) -> None:
+        self.begin()
+        path, head = self.add_worktree("P1")
+        self.register("P1", path, head)
+        integrated = self.integrate(path)
+        exclude = self.root / ".git/info/exclude"
+        exclude.write_text("ignored.txt\n", encoding="utf-8")
+        ignored = path / "ignored.txt"
+        ignored.write_text("keep\n", encoding="utf-8")
+
+        result = self.complete("P1", integrated)
+
+        self.assertEqual(result["state"], "retained")
+        self.assertIn("changes", result["reason"])
+        self.assertTrue(ignored.exists())
+
     def test_unintegrated_unique_commit_is_retained(self) -> None:
         base = git(self.root, "rev-parse", "HEAD")
-        self.begin(authorize_cleanup=True)
+        self.begin()
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
 
@@ -187,8 +264,36 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertIn("not an ancestor", result["reason"])
         self.assertEqual(git(path, "rev-parse", "HEAD"), head)
 
+    def test_worktree_head_change_after_registration_is_retained(self) -> None:
+        self.begin()
+        path, registered_head = self.add_worktree("P1")
+        self.register("P1", path, registered_head)
+        integrated = self.integrate(path)
+        (path / "later.txt").write_text("later\n", encoding="utf-8")
+        git(path, "add", "later.txt")
+        git(path, "commit", "--quiet", "-m", "later package change")
+
+        result = self.complete("P1", integrated)
+
+        self.assertEqual(result["state"], "retained")
+        self.assertIn("HEAD changed", result["reason"])
+        self.assertTrue((path / "later.txt").exists())
+
+    def test_branch_change_after_registration_is_retained(self) -> None:
+        self.begin()
+        path, head = self.add_worktree("P1", commit=False)
+        self.register("P1", path, head)
+        integrated = self.integrate(path)
+        git(path, "switch", "--detach", "--quiet", head)
+
+        result = self.complete("P1", integrated)
+
+        self.assertEqual(result["state"], "retained")
+        self.assertIn("branch changed", result["reason"])
+        self.assertTrue(path.exists())
+
     def test_multiple_worktrees_can_be_cleaned_concurrently(self) -> None:
-        self.begin(authorize_cleanup=True)
+        self.begin()
         first_path, first_head = self.add_worktree("P1")
         second_path, second_head = self.add_worktree("P2")
         self.register("P1", first_path, first_head)
@@ -204,7 +309,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertFalse(second_path.exists())
 
     def test_repeated_cleanup_is_idempotent(self) -> None:
-        self.begin(authorize_cleanup=True)
+        self.begin()
         path, head = self.add_worktree("P1")
         self.register("P1", path, head)
         integrated = self.integrate(path)
@@ -226,7 +331,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertIn(str(path.resolve()), git(self.root, "worktree", "list", "--porcelain"))
 
     def test_replaced_worktree_at_same_path_is_retained(self) -> None:
-        self.begin(authorize_cleanup=True)
+        self.begin()
         path = self.scratch / "worktrees" / "P1"
         path.parent.mkdir(parents=True)
         git(self.root, "worktree", "add", "--quiet", "--detach", str(path), "HEAD")
@@ -238,14 +343,14 @@ class WorktreeLifecycle(unittest.TestCase):
         result = self.complete("P1", head)
 
         self.assertEqual(result["state"], "retained")
-        self.assertIn("branch changed", result["reason"])
+        self.assertIn("identity changed", result["reason"])
         self.assertTrue(path.exists())
         self.assertIn(str(path.resolve()), git(self.root, "worktree", "list", "--porcelain"))
 
     def test_symlink_retargeted_to_baseline_worktree_is_retained(self) -> None:
         baseline = self.scratch / "user worktree"
         git(self.root, "worktree", "add", "--quiet", "-b", "user/long-lived", str(baseline), "HEAD")
-        self.begin(authorize_cleanup=True)
+        self.begin()
         path = self.scratch / "worktrees" / "P1"
         path.parent.mkdir(parents=True)
         git(self.root, "worktree", "add", "--quiet", "--detach", str(path), "HEAD")
@@ -273,22 +378,289 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertFalse(result["cleanup_performed"])
         self.assertTrue(path.exists())
 
-    def test_cleanup_requires_recorded_opt_in_and_can_resume_after_approval(self) -> None:
+    def test_new_codex_worktree_is_registered_without_optional_path(self) -> None:
+        self.begin()
+        thread_id = self.codex_thread_id("P1")
+        path, head = self.add_codex_worktree("P1", owner_thread_id=thread_id)
+
+        result = self.discover("P1", head, thread_id=thread_id)
+
+        self.assertEqual(result["state"], "registered")
+        record = json.loads((self.root / self.run_dir / "worktrees/P1-1.json").read_text(encoding="utf-8"))
+        self.assertEqual(record["path"], str(path.resolve()))
+        self.assertIn("identity", record)
+        integrated = self.integrate(path)
+        self.assertEqual(self.complete("P1", integrated)["state"], "removed")
+        self.assertFalse(path.exists())
+
+    def test_codex_reported_path_still_requires_exact_spawn_agent_id(self) -> None:
+        self.begin()
+        thread_id = self.codex_thread_id("P1")
+        path, head = self.add_codex_worktree("P1", owner_thread_id=thread_id)
+
+        wrong_owner = self.register(
+            "P1", path, head, origin="codex", thread_id=self.codex_thread_id("P2")
+        )
+
+        self.assertEqual(wrong_owner["state"], "uncertain")
+        self.assertTrue(path.exists())
+        self.assertFalse((self.root / self.run_dir / "worktrees/P1-1.json").exists())
+        registered = self.register("P1", path, head, origin="codex", thread_id=thread_id)
+        self.assertEqual(registered["state"], "registered")
+        integrated = self.integrate(path)
+        self.assertEqual(self.complete("P1", integrated)["state"], "removed")
+
+    def test_codex_orchestration_registers_integrates_verifies_and_cleans_handoff_worktree(self) -> None:
+        skill_root = REPO / ".agents/skills/alchemy-orchestrate"
+        orchestration = (skill_root / "SKILL.md").read_text(encoding="utf-8")
+        governance = (skill_root / "references/governance.md").read_text(encoding="utf-8")
+        adapter_readme = (skill_root / "adapters/README.md").read_text(encoding="utf-8")
+        codex_envelope = json.loads((skill_root / "assets/alchemy-workspace.json").read_text(encoding="utf-8"))
+        codex_instructions = codex_envelope["envelopes"]["implementer"]["instructions"]
+        claude_settings = json.loads((skill_root / "adapters/claude-code/settings.json").read_text(encoding="utf-8"))
+        unstoppable = (skill_root / "adapters/unstoppable/pipelines/alchemy-multi-agent.yaml").read_text(encoding="utf-8")
+
+        self.assertIn("Run governance §4 `begin` before spawning", orchestration)
+        self.assertIn("register the worktree before integration", orchestration)
+        self.assertIn("Immediately after integration and verification", orchestration)
+        self.assertIn("Matching the head alone does not establish ownership", governance)
+        self.assertIn("--expected-head <head_commit>", governance)
+        self.assertIn("`ownerThreadId` equals that ID", adapter_readme)
+        self.assertIn("--origin codex", adapter_readme)
+        self.assertIn("agent_id` from the Codex `spawn_agent` result", adapter_readme)
+        self.assertIn("--thread-id <spawn_agent.agent_id>", adapter_readme)
+        self.assertIn("lead binds any Codex registration", codex_instructions)
+        self.assertIn("ownerThreadId matches that ID", codex_instructions)
+        self.assertFalse(any("worktree_lifecycle.py" in rule and "complete" in rule for rule in claude_settings["permissions"]["ask"]))
+        self.assertNotIn("--authorize-cleanup", unstoppable)
+
+        # This follows the Codex lead workflow: the spawn result supplies agent_id,
+        # while the accepted hand-off omits optional worktree_path metadata.
+        self.begin()
+        agent_id = self.codex_thread_id("P1")  # returned by spawn_agent for package P1
+        path, head = self.add_codex_worktree("P1", owner_thread_id=agent_id)
+        handoff = {"package": "P1", "attempt": 1, "head_commit": head}
+        self.assertNotIn("worktree_path", handoff)
+
+        registration = self.discover(
+            handoff["package"], handoff["head_commit"],
+            attempt=handoff["attempt"], thread_id=agent_id,
+        )
+        self.assertEqual(registration["state"], "registered")
+        integrated = self.integrate(path)
+        verification = subprocess.run(
+            [sys.executable, "-c", "from pathlib import Path; assert Path('P1.txt').read_text() == 'P1\\n'"],
+            cwd=self.root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(verification.returncode, 0, verification.stderr)
+
+        cleanup = self.complete(handoff["package"], integrated, attempt=handoff["attempt"])
+
+        self.assertEqual(cleanup["state"], "removed")
+        self.assertFalse(path.exists())
+        self.assertIn("alchemy/P1/1", git(self.root, "branch", "--list"))
+
+    def test_user_worktree_at_accepted_head_is_not_auto_registered_or_removed(self) -> None:
         self.begin()
         path, head = self.add_worktree("P1")
+
+        registration = self.discover("P1", head, thread_id=self.codex_thread_id("P1"))
+
+        self.assertEqual(registration["state"], "not_found")
+        self.assertIn("spawned agent", registration["reason"])
+        self.assertTrue(path.exists())
+        self.assertFalse((self.root / self.run_dir / "worktrees/P1-1.json").exists())
+
+    def test_codex_decoy_worktree_from_another_thread_is_never_registered_or_removed(self) -> None:
+        self.begin()
+        agent_id = self.codex_thread_id("P1")
+        package_path, head = self.add_codex_worktree("P1", owner_thread_id=agent_id)
+        user_path = self.scratch / ".codex/worktrees/user-thread/repo"
+        user_path.parent.mkdir(parents=True, exist_ok=True)
+        git(self.root, "worktree", "add", "--quiet", "-b", "user/long-lived", str(user_path), head)
+        git_dir = Path(git(user_path, "rev-parse", "--git-dir"))
+        if not git_dir.is_absolute():
+            git_dir = user_path / git_dir
+        (git_dir / "codex-thread.json").write_text(
+            json.dumps({"version": 1, "ownerThreadId": "user-thread-42"}), encoding="utf-8"
+        )
+
+        registration = self.discover("P1", head, thread_id=agent_id)
+
+        self.assertEqual(registration["state"], "registered")
+        self.assertEqual(registration["path"], str(package_path.resolve()))
+        integrated = self.integrate(package_path)
+        self.assertEqual(self.complete("P1", integrated)["state"], "removed")
+        self.assertFalse(package_path.exists())
+        self.assertTrue(user_path.exists())
+        self.assertIn("user/long-lived", git(self.root, "branch", "--list"))
+
+    def test_codex_discovery_without_spawn_agent_id_preserves_worktree(self) -> None:
+        self.begin()
+        path, head = self.add_codex_worktree("P1")
+
+        result = self.discover("P1", head)
+
+        self.assertEqual(result["state"], "uncertain")
+        self.assertIn("spawn result", result["reason"])
+        self.assertTrue(path.exists())
+
+    def test_ambiguous_handoff_head_keeps_all_worktrees(self) -> None:
+        self.begin()
+        thread_id = self.codex_thread_id("P1")
+        first_path, head = self.add_codex_worktree("P1", owner_thread_id=thread_id)
+        second_path = self.scratch / ".codex/worktrees/thread-two/repo"
+        second_path.parent.mkdir(parents=True, exist_ok=True)
+        git(self.root, "worktree", "add", "--quiet", "--detach", str(second_path), head)
+        git_dir = Path(git(second_path, "rev-parse", "--git-dir"))
+        if not git_dir.is_absolute():
+            git_dir = second_path / git_dir
+        (git_dir / "codex-thread.json").write_text(
+            json.dumps({"version": 1, "ownerThreadId": thread_id}), encoding="utf-8"
+        )
+
+        result = self.discover("P1", head, thread_id=thread_id)
+
+        self.assertEqual(result["state"], "ambiguous")
+        self.assertEqual(len(result["candidates"]), 2)
+        self.assertTrue(first_path.exists())
+        self.assertTrue(second_path.exists())
+        self.assertFalse((self.root / self.run_dir / "worktrees/P1-1.json").exists())
+
+    def test_auto_discovery_ignores_worktrees_already_registered_to_other_packages(self) -> None:
+        self.begin()
+        first_thread = self.codex_thread_id("P1")
+        second_thread = self.codex_thread_id("P2")
+        first_path, head = self.add_codex_worktree("P1", owner_thread_id=first_thread)
+        second_path = self.scratch / ".codex/worktrees/thread-two/repo"
+        second_path.parent.mkdir(parents=True, exist_ok=True)
+        git(self.root, "worktree", "add", "--quiet", "--detach", str(second_path), head)
+        git_dir = Path(git(second_path, "rev-parse", "--git-dir"))
+        if not git_dir.is_absolute():
+            git_dir = second_path / git_dir
+        (git_dir / "codex-thread.json").write_text(
+            json.dumps({"version": 1, "ownerThreadId": second_thread}), encoding="utf-8"
+        )
+        self.register("P1", first_path, head, origin="codex", thread_id=first_thread)
+
+        result = self.discover("P2", head, thread_id=second_thread)
+
+        self.assertEqual(result["state"], "registered")
+        self.assertEqual(result["path"], str(second_path.resolve()))
+        integrated = self.integrate(first_path)
+        self.assertEqual(self.complete("P1", integrated)["state"], "removed")
+        self.assertEqual(self.complete("P2", integrated)["state"], "removed")
+
+    def test_no_matching_handoff_head_reports_no_cleanup(self) -> None:
+        self.begin()
+        path, package_head = self.add_codex_worktree("P1")
+        head = git(self.root, "rev-parse", "HEAD")
+
+        result = self.discover("P1", head, thread_id=self.codex_thread_id("P1"))
+
+        self.assertEqual(result["state"], "not_found")
+        self.assertIn("no Codex worktree will be inferred", result["reason"])
+        self.assertNotEqual(package_head, head)
+        self.assertTrue(path.exists())
+
+    def test_removed_record_path_reuse_is_reported_as_unregistered(self) -> None:
+        self.begin()
+        path, head = self.add_worktree("P1", commit=False)
         self.register("P1", path, head)
         integrated = self.integrate(path)
+        self.assertEqual(self.complete("P1", integrated)["state"], "removed")
+        git(self.root, "worktree", "add", "--quiet", "--detach", str(path), head)
+
+        result = self.lifecycle("recover", "--run-dir", self.run_dir)
+
+        self.assertEqual(result["registered_worktrees"], [])
+        self.assertEqual(result["unregistered_worktrees"][0]["path"], str(path.resolve()))
+        self.assertIn("old record", result["unregistered_worktrees"][0]["reason"])
+        completed = self.complete("P1", integrated)
+        self.assertEqual(completed["state"], "retained")
+        self.assertTrue(path.exists())
+
+    def test_same_path_branch_and_head_with_new_git_identity_is_retained(self) -> None:
+        self.begin()
+        path, head = self.add_worktree("P1", commit=False)
+        self.register("P1", path, head)
+        integrated = self.integrate(path)
+        git(self.root, "worktree", "remove", str(path))
+        git(self.root, "worktree", "add", "--quiet", str(path), "alchemy/P1/1")
 
         result = self.complete("P1", integrated)
 
         self.assertEqual(result["state"], "retained")
-        self.assertIn("no recorded cleanup authorization", result["reason"])
+        self.assertIn("identity changed", result["reason"])
+        self.assertEqual(git(path, "branch", "--show-current"), "alchemy/P1/1")
+        self.assertEqual(git(path, "rev-parse", "HEAD"), head)
         self.assertTrue(path.exists())
 
-        authorization = self.begin(authorize_cleanup=True)
-        self.assertTrue(authorization["cleanup_authorized"])
+    def test_legacy_false_authorization_metadata_does_not_block_safe_cleanup(self) -> None:
+        self.begin()
+        run_path = self.root / self.run_dir / "worktrees.json"
+        state = json.loads(run_path.read_text(encoding="utf-8"))
+        self.assertNotIn("cleanup_authorized", state)
+        state["cleanup_authorized"] = False
+        run_path.write_text(json.dumps(state), encoding="utf-8")
+        path, head = self.add_worktree("P1")
+        self.register("P1", path, head)
+        integrated = self.integrate(path)
+
         self.assertEqual(self.complete("P1", integrated)["state"], "removed")
         self.assertFalse(path.exists())
+
+    def test_cleanup_approval_flag_is_not_exposed(self) -> None:
+        result = subprocess.run(
+            [sys.executable, str(LIFECYCLE), "--root", str(self.root), "begin", "--help"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("--authorize-cleanup", result.stdout)
+
+    def test_legacy_worktree_record_without_identity_is_preserved(self) -> None:
+        self.begin()
+        path, head = self.add_worktree("P1")
+        self.register("P1", path, head)
+        integrated = self.integrate(path)
+        record_path = self.root / self.run_dir / "worktrees/P1-1.json"
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        record.pop("identity")
+        record_path.write_text(json.dumps(record), encoding="utf-8")
+
+        result = self.complete("P1", integrated)
+
+        self.assertEqual(result["state"], "retained")
+        self.assertIn("identity was not recorded", result["reason"])
+        self.assertTrue(path.exists())
+
+    def test_codex_ownership_metadata_change_after_registration_is_retained(self) -> None:
+        self.begin()
+        path, head = self.add_codex_worktree("P1")
+        self.assertEqual(
+            self.discover("P1", head, thread_id=self.codex_thread_id("P1"))["state"], "registered"
+        )
+        integrated = self.integrate(path)
+        git_dir = Path(git(path, "rev-parse", "--git-dir"))
+        if not git_dir.is_absolute():
+            git_dir = path / git_dir
+        (git_dir / "codex-thread.json").write_text(
+            json.dumps({"version": 1, "ownerThreadId": "different-thread"}), encoding="utf-8"
+        )
+
+        result = self.complete("P1", integrated)
+
+        self.assertEqual(result["state"], "retained")
+        self.assertIn("identity changed", result["reason"])
+        self.assertTrue(path.exists())
 
 
 if __name__ == "__main__":
