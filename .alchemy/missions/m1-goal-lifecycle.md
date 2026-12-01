@@ -1,7 +1,7 @@
 # M1 — Persistent Goal mission lifecycle
 
 Mission ID: `m1-goal-lifecycle`
-Status: Active
+Status: Complete
 Source branch: `feat/worktree-lifecycle`
 Baseline: `f247947c6e73edcd7a6336f71e41724e52434119`
 
@@ -61,7 +61,7 @@ condition requires a new scope decision or an unsafe/unverifiable operation.
 
 | ID | Action | State | Acceptance evidence |
 | --- | --- | --- | --- |
-| A1 | Implement and verify M1, then commit and push the branch | Pending | Focused tests, independent review, pushed commit |
+| A1 | Implement and verify M1, then commit and push the branch | Complete | 32 lifecycle tests; 124 installer checks; independent review PASS; `03e1c50` pushed to fork |
 
 ## Steering history
 
@@ -80,6 +80,7 @@ condition requires a new scope decision or an unsafe/unverifiable operation.
   passed 32 tests and installer suite passed 124 checks. The skill validator
   passed checks preceding transcript freshness, then stopped because a Claude
   scenario transcript is stale; the `claude` CLI is unavailable to re-record it.
-- Remaining: commit and push; update a matching existing upstream draft only
-  if one exists. No matching open draft was found.
-- Next action: commit and push the verified M1 implementation.
+- Verified commit: `03e1c50` is on `l4m4re/l-gevity-skills:feat/worktree-lifecycle`.
+- Remaining: none within M1. No matching open upstream draft was found; no PR
+  was created or modified.
+- Next action: none.
