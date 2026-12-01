@@ -16,6 +16,12 @@ For structural work, establish the problem and its worth before designing. Then 
 
 A subsystem is where change lands; an increment is what changes. An aspect is one obligation and mechanism spanning subsystems. An iteration delivers and measures an increment.
 
+For a Goal with multiple iterations, persist current campaign intent,
+constraints, steering state, and the verified resume checkpoint in a tracked
+`.alchemy/missions/<id>.md` file. Plans link to that mission; completed
+iteration records are history, not instructions to repeat. A short Goal can
+stay inline.
+
 ## Apply it
 
 1. Name the change, affected area, and intended result. Say whether you want advice, implementation, or an audit.
@@ -32,4 +38,4 @@ You want to extract billing logic from checkout. Alchemy checks whether the extr
 
 [Full skill](../.claude/skills/alchemy/SKILL.md) · [Detailed diagram](design_and_refactor.svg)
 
-<!-- skill-revision: 2c47ca5bd4b5 -->
+<!-- skill-revision: b49fa0483ccf -->

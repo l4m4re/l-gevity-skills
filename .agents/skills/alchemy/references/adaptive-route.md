@@ -16,11 +16,16 @@ Architecture and replace no gate.
 
 Routing rules:
 
-1. **Resume, do not restart.** Reuse the latest trustworthy hand-off artifact.
+1. **Resume, do not restart.** For a long-running Goal, load its current
+   `.alchemy/missions/<id>.md` and latest verified checkpoint before reading
+   historical iteration records. The mission owns current campaign intent;
+   plans, hand-offs, and prior steering are evidence for their iteration, not
+   instructions to replay. Reuse the latest trustworthy hand-off artifact.
    An artifact is trustworthy only when every decision in it names what it
    supersedes and each predecessor is retired or marked lapsing; otherwise run
    the `requirements-topology` lineage check before resuming. Re-entry begins
-   at the earliest failed decision.
+   at the earliest failed decision. A short Goal without a mission keeps the
+   existing resume path.
 2. **Ground conditionally.** Route a new or stale ungrounded request through
    `requirements-grounding`. Route current grounded requirements directly to M.
 3. **M owns worth.** Grounding validates evidence and meaning and may supply

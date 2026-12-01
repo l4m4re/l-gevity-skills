@@ -10,6 +10,10 @@ This skill decides whether one agent or several should do the work, then checks 
 - **Evidence decides.** A hand-off saying “tests pass” needs commands, results, and file fingerprints the receiver can check.
 - **Package worktrees clean up automatically.** After integration and verification, Alchemy removes registered worktrees that pass the safety checks; failed or uncertain worktrees remain for recovery.
 
+For a long-running Goal, the plan references the current tracked mission and
+iteration. The lead reloads its checkpoint after interruption, records accepted
+steering once, and keeps the mission read-only to package agents.
+
 Parallel packages must not write the same files. Reviewers do not review their own work. Delegation, retries, and corrections have explicit bounds, and each agent stops at its own budget of turns and tool calls.
 
 ```mermaid
@@ -38,4 +42,4 @@ An export feature needs a backend endpoint and a frontend screen. Agree on the r
 
 [Full skill](../.claude/skills/alchemy-orchestrate/SKILL.md)
 
-<!-- skill-revision: 934ef5cd6acc -->
+<!-- skill-revision: 2de57efa4a0d -->

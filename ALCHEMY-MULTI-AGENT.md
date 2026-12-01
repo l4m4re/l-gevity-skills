@@ -186,10 +186,14 @@ Objective
 ## 7. Shared State and Provenance
 
 22. Each fact has one canonical owner, per `zero-copy-requirements`:
+    campaign intent and persistent steering in the tracked mission,
     requirements in the register or issue, decisions in an issue or pull
     request record, interface contracts and behavior in code and tests,
     evidence in executed check output anchored to a commit, task ownership in
     the run's plan. Conversation and agent memory MUST NOT be authoritative.
+    A long-running Goal resumes from the current mission and verified
+    checkpoint; historical iterations and steering are provenance, not work to
+    replay. *Judgment;* the Alchemy skill owns event keys and steering state.
 23. Run records (plan, hand-offs, ledger) are execution state under
     `state_dir`, MUST NOT be committed, and MUST link canonical artifacts
     rather than copy them. *Check:* `init_workspace.py` writes

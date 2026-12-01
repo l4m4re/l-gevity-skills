@@ -285,6 +285,10 @@ confirmation.
 - `$alchemy <subject>` selects the smallest useful path and resumes from the
   latest trustworthy decision artifact, one whose decisions name what they
   supersede and whose predecessors are retired or lapsing.
+- A long-running Goal loads its tracked campaign mission and latest verified
+  checkpoint before its iteration records. Persistent steering updates the
+  current mission; completed one-time actions and historical iterations do not
+  run again on resume. Short Goals without a mission keep the existing path.
 - `$alchemy audit <subject>` starts with `C₀`; it enters requirements recovery
   only when current intent is absent, stale, contradictory, or disputed.
   `$alchemy full audit <subject>` walks `FULL` from that baseline.

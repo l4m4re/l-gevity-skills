@@ -120,6 +120,7 @@ fails the gate (`SILENT_SKIP`) instead of editing a record the reviewer owns.
 |:--|:--|:--|
 | Requirement and criterion meaning | register or issue (`requirements-grounding`, `requirements-topology`) | IDs |
 | Accepted decision | issue or pull request decision record | ID and link |
+| Current campaign intent, persistent steering, and resume checkpoint | tracked `.alchemy/missions/<id>.md` | mission ID and the plan's snapshot digest |
 | Interface contract | code: types, schemas, and the tests that pin them | path and digest |
 | Behavior | code and its tests | path and digest |
 | Task ownership and schedule | the plan in `state_dir` for this run | package ID |
@@ -135,8 +136,10 @@ fails the gate (`SILENT_SKIP`) instead of editing a record the reviewer owns.
   against the current artifact, never merged on trust.
 - **Supersession.** A decision changes by a new record that names the record
   it supersedes; the old record is retired, not edited into a second copy.
-- **Context loss.** An agent that lost context resumes from the plan, its
-  last accepted hand-off, and the ledger — never from recollection.
+- **Context loss.** The lead resumes a long-running Goal from the current
+  mission and checkpoint first, then the plan, last accepted hand-off, and
+  ledger for that iteration — never from recollection or historical steering.
+  The Alchemy skill owns steering classification and event idempotency.
 
 ## 4. Failure and Recovery
 
@@ -230,6 +233,15 @@ packages do not overwrite each other's state. Repeating `begin` or `complete`
 is safe, including after a process stops between Git removal and the final
 state update. Integration rollback remains governed by the approved plan; this
 cleanup does not reset or force-push any branch.
+
+Campaign mission state lives in tracked Markdown under `.alchemy/missions/`,
+outside the ignored run directory. The optional `mission_ref` in a plan names
+its ID, path, starting digest, and current iteration; the lead owns updates and
+agents read it. The digest records the mission snapshot used to derive the
+plan, so accepted steering or checkpoint changes do not stale an approved
+plan. Resume from the current mission and checkpoint; do not rewrite the plan
+just to refresh its digest. Mission lifecycle and steering rules live in the
+`alchemy` skill.
 
 ## 5. Permissions and Security
 

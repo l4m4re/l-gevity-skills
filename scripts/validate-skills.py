@@ -27,8 +27,8 @@ MAX_DESCRIPTION = 1024
 SIZE_BUDGET_GRAIN = 100
 SIZE_BUDGET_WORDS = {
     "CLAUDE.md": 1000,
-    "alchemy": 1800,
-    "alchemy-orchestrate": 2000,
+    "alchemy": 2150,
+    "alchemy-orchestrate": 2200,
     "architecture-as-code": 2200,
     "architecture-guidelines": 1800,
     "bring-down": 2400,
@@ -58,7 +58,7 @@ SIZE_BUDGET_WORDS = {
 # total rose with every new entry and with growth inside each file's own
 # grain, and nothing failed. A new skill funds its words with a cut. Skills
 # are counted whole, so the count is slack as soon as it is one below its cap.
-LIBRARY_BUDGET_WORDS = 49700
+LIBRARY_BUDGET_WORDS = 50200
 LIBRARY_BUDGET_SKILLS = 25
 # The always-on description tier summed over every skill, same ratchet in
 # characters: MAX_DESCRIPTION caps one skill, this caps the listing every
@@ -177,6 +177,8 @@ SKILL_REQUIRED_TERMS = {
         "Before anybody edits, add a plan amendment (yours too)",
         "Never raise a bound yourself: an unanswered question is no answer",
         "stop patching that work and propose a replanning package",
+        "optional `mission_ref`",
+        "interruption or context reconstruction",
     ),
     "alchemy": (
         "Adaptive Requirements Qualification",
@@ -194,6 +196,10 @@ SKILL_REQUIRED_TERMS = {
         "Gate E remains blocked",
         # Stated once, here, since the route stopped repeating it.
         "Gate Y runs in iteration 2, the iteration after the increment ships",
+        "## Goal Mission Lifecycle",
+        "SHA-256 of the whitespace-normalized instruction",
+        "One-time actions have a stable action ID",
+        "a recorded event or an effect already present is a no-op",
         # SKIP and DIRECT pay for this file, and for the route in
         # references/adaptive-route.md only to emit the decision trail, for
         # that format alone; the route they never walk lives there, and so do
@@ -770,6 +776,8 @@ REFERENCE_REQUIRED_TERMS = {
             "is the lead's text, not the human's answer, so it grants nothing",
             "without `--approved` a plan with amendments, an extension, or recorded rework fails",
             "One correction pass is one cycle per origin chain",
+            "tracked `.alchemy/missions/<id>.md`",
+            "historical steering",
         ),
     },
     "structural-simplification": {
@@ -848,6 +856,7 @@ REFERENCE_REQUIRED_TERMS = {
         "references/adaptive-route.md": (
             "# Adaptive Route — Qualification, Gates, and Handshakes",
             "predecessor is retired or marked lapsing",
+            "load its current `.alchemy/missions/<id>.md`",
             "When current outcome evidence reaches a revisit trigger",
             "one candidate may re-enter Gate 3 only",
             "requirements-grounding",

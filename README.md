@@ -160,6 +160,17 @@ Next:       one concrete action
 Decision records open with four plain-language blocks: **What I found**,
 **Why it matters**, **Do this first**, and **What I did not check**.
 
+### Long-running Goals
+
+A Goal spanning multiple iterations uses a tracked campaign mission in
+`.alchemy/missions/<id>.md`. The mission holds current intent, constraints,
+decisions, and the resume checkpoint; iteration plans and agent records
+link to it and remain historical. Short Goals need no mission file. The
+[Alchemy guide](./.documentation/READ-alchemy.md) describes steering and
+resume behavior.
+The deferred M2, M3, M4, and R1 work is listed separately in the
+[maintenance backlog](./.documentation/maintenance-backlog.md).
+
 ### The seven gates
 
 Structural work answers up to seven questions, value first:

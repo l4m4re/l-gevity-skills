@@ -74,6 +74,7 @@ omitted.
 | Field | Rule |
 |:--|:--|
 | `base` | `commit` the run starts from; `integrated` lists heads the lead integrated a wave at, which later waves may start from. Every commit in every record is a hex SHA of 7 to 64 characters. |
+| `mission_ref` | Optional campaign snapshot: `{"id", "path", "sha256", "iteration"}` for a tracked `.alchemy/missions/<id>.md`. `sha256` is the hash of the exact file bytes used to derive this plan; it is historical metadata, not a freshness guard. On resume, read the current mission and checkpoint without rewriting the approved plan. A new iteration gets a fresh reference. Short Goals omit it. |
 | `kind` | `decide` (architecture or contract decision), `implement`, `verify`, or `analyze`. Only `implement` writes. |
 | `owner` | The agent label. `lead` is the integration owner. Distinct owners are the agent count. Owner labels and `human` compare trimmed and case-insensitively. |
 | `envelope` | `analyst` (read, test) or `implementer` (read, edit, test, commit); the runtime adapter enforces it where it can. |

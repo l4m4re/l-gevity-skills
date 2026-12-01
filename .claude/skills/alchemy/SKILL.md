@@ -52,6 +52,42 @@ empty command with no active subject returns only this table.
 | `infra`, `infrastructure` | `infrastructure-fit` |
 | `signal`, `observability` | `observability-design` |
 
+## Goal Mission Lifecycle
+
+For a long-running Goal with multiple iterations or milestones, load or create a
+tracked Markdown mission at `.alchemy/missions/<id>.md`; a short, single-
+iteration Goal stays inline unless it names a mission. The mission is the
+current campaign authority for objectives and scope, constraints and
+permissions, execution policy, completion and escalation, and persistent
+decisions. Keep `.alchemy/runs/` for ignored execution records. Do not create a
+worktree just to manage or review a mission.
+
+Keep the campaign mission, the current iteration's bounded objective, and the
+execution plan separate. Plans reference the mission path and the exact-file
+digest used when that iteration was planned; they do not copy the mission.
+Historical plans, hand-offs, and steering explain what happened, but do not
+reopen completed work or override the mission's current state.
+
+For each new human steering instruction, classify it as persistent, one-time,
+or iteration-only. Use the runtime message ID as its event key when available;
+otherwise use SHA-256 of the whitespace-normalized instruction: UTF-8 bytes
+after collapsing each whitespace run to one ASCII space and trimming ends.
+Before acting, check that key and the current mission: a recorded event or an
+effect already present is a no-op, including after context reconstruction. Persistent steering
+updates the effective mission section and marks the prior decision superseded.
+One-time actions have a stable action ID and acceptance evidence; mark them
+complete as soon as accepted. Iteration-only steering is recorded against that
+iteration and expires with it. Preserve event provenance without treating old
+wording as current instruction.
+
+After a significant step and before interruption, update the mission checkpoint
+with the verified commit, completed work, evidence, remaining work, and next
+action. On resume, read the current mission and checkpoint first, then only the
+iteration records needed to continue. Current explicit human instructions and
+higher-priority runtime rules always win; a mission cannot grant permissions or
+override them. Mission updates are ordinary Goal work, with no added approval
+step; the lead serializes edits and agents treat the mission as read-only.
+
 `left`, `out`, and `down` form the DevOps improvement triad, outside the
 seven-gate sequence: run a triad move only when the user names it. During
 `/alchemy Y`, recommend `out` or `down` when the bottleneck is manual toil or

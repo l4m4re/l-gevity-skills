@@ -113,8 +113,14 @@ the runtime transcript).
 
 ## 4. Procedure
 
-1. **Ground.** Take requirement and criterion IDs from the canonical register
-   or issue; never invent them. Unresolved requirement conflicts stop here.
+1. **Ground.** For a Goal with a referenced campaign mission, load its current
+   `.alchemy/missions/<id>.md` before deriving this iteration's requirements
+   and criteria. Put the mission ID, path, digest, and iteration in the plan's
+   optional `mission_ref`; keep the plan objective bounded to this iteration.
+   The plan, hand-offs, and ledger link the mission; they do not copy it. For
+   short Goals with no mission, use the existing path. Take requirement and
+   criterion IDs from the canonical register or issue; never invent them.
+   Unresolved requirement conflicts stop here.
 2. **Plan.** Write packages per [references/contracts.md](references/contracts.md):
    objective, requirement IDs, capabilities, skills, owner, write set, read
    scope, dependencies, produced and consumed contracts, acceptance criteria,
@@ -136,7 +142,17 @@ the runtime transcript).
    crosses a subsystem boundary, writes a protected path, or exceeds the
    profile's agent budget. Show packages, owners, and write sets; a blanket
    "fix it all" approves no protected path the human has not seen.
-5. **Spawn ready packages.** Run governance §4 `begin` before spawning. Delegate
+5. **Spawn ready packages.** Before first work, confirm the `mission_ref`
+   digest matches the mission snapshot used to plan. After interruption or
+   context reconstruction, reload the current mission and checkpoint first.
+   The plan digest is historical: do not rewrite an approved plan just because
+   accepted steering or checkpoint updates changed the mission. Check that the
+   remaining packages still fit its current state; follow existing replan or
+   escalation rules if they do not. A new iteration gets a fresh `mission_ref`.
+   Only the lead updates the mission, serially, and agents treat it as read-only.
+   After accepted work and verification, advance its checkpoint with the
+   verified commit, evidence, remaining work, and next action.
+   Run governance §4 `begin` before spawning. Delegate
    one agent per package through the runtime with its envelope, package, skills,
    budget, hand-off format ([references/handoff.md](references/handoff.md)), and
    relevant tool constraints. Use `plan --completed <id> --running <id>` per
