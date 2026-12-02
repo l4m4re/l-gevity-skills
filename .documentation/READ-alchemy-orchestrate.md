@@ -30,7 +30,7 @@ flowchart LR
 2. Check that the runtime which will execute the plan can spawn and wait for agents before anyone approves a delegated plan, and never plan orchestration for a `SKIP` or `DIRECT` route. Then define and mechanically check the execution plan. For an unattended run, prove required tools, accounts, data, and escalation paths work before starting.
 3. Record the worktree baseline before spawning. Start dependency-ready packages after their prerequisites are accepted and integrated; keep wave barriers when the runtime cannot safely stream completions or inputs are shared. Check hand-offs against actual files. For Codex, capture the package's `spawn_agent` result `agent_id` and pass it to lifecycle registration whether or not a path is reported. The helper locates only a new worktree whose `codex-thread.json.ownerThreadId` exactly matches that ID; when the path is omitted, the accepted head must uniquely match a new candidate beyond the integration baseline. A reported path is checked against the same ownership metadata. Matching the head or a Codex marker alone does not establish package ownership. Other adapters must report the path or preserve it as uncertain. Verify acceptance criteria on the final combined revision. The lead cleans registered worktrees immediately after successful verification; ambiguous or unsafe paths remain for recovery without interrupting the Goal.
 
-One integration reviewer covers what package reviews did not; a second provider is added only for a named, distinct risk. Correction reviewers receive a diff from the last reviewed head, the findings it answers, and current check evidence. Opt-in command reuse shares an execution only within one recorder invocation for repeat-safe checks with stable inputs; each criterion retains its own record.
+One integration reviewer covers substantive gaps in package reviews, cites passing deterministic checks, and adds a second provider only for a distinct risk. Correction reviewers receive a diff from the last reviewed head, the findings it answers, and current check evidence. The recorder reuses exact repeat-safe read-only commands only within one invocation when inputs and environment are stable, retaining criterion evidence. Run affected criteria on intermediate heads; reserve profile verification for the final head unless a dependent requires it.
 
 Blocking findings need evidence of resolution or explicit human risk acceptance; a read-only audit instead reports them open, each with its evidence, and the gate checks the ledger kept every one the agents raised. Minor findings stay open for the pull request instead of costing another correction round. The skill's workflow requires human approval before merging.
 
@@ -42,4 +42,4 @@ An export feature needs a backend endpoint and a frontend screen. Agree on the r
 
 [Full skill](../.claude/skills/alchemy-orchestrate/SKILL.md)
 
-<!-- skill-revision: 2de57efa4a0d -->
+<!-- skill-revision: 1124c20d60ad -->

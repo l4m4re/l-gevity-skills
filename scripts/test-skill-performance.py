@@ -90,6 +90,63 @@ class Scheduling(unittest.TestCase):
 
 
 class EvidenceReuse(unittest.TestCase):
+    def test_normal_verification_path_uses_safe_exact_command_reuse(self):
+        skill = (ROOT / ".agents/skills/alchemy-orchestrate/SKILL.md").read_text()
+        integration = skill.split("7. **Integrate.**", 1)[1].split("8. **Verify independently.**", 1)[0]
+        integration = " ".join(integration.split())
+        self.assertIn("--reuse-identical", integration)
+        self.assertIn("repeat-safe", integration)
+        self.assertIn("read-only", integration)
+        self.assertIn("stable inputs", integration)
+        self.assertIn("reserve profile verification for final head", integration)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            state = root / ".alchemy/runs/performance"
+            state.mkdir(parents=True)
+            command = "python -c \"print('ok')\""
+            plan = root / "plan.json"
+            plan.write_text(json.dumps({"packages": [{"acceptance": [
+                {"id": "AC1", "check": "command", "command": command},
+                {"id": "AC2", "check": "command", "command": command},
+            ]}]}))
+            profile = checker.load_profile()
+            profile["repository"]["verification"] = [{"id": "suite", "command": command}]
+            profile_path = root / "profile.json"
+            profile_path.write_text(json.dumps(profile))
+
+            with patch.object(recorder.checker, "load_profile", return_value=profile), \
+                 patch.object(recorder.checker, "_workspace_problems", return_value=([], True)), \
+                 patch.object(recorder.checker, "_git", return_value=("abcdef012345", None)), \
+                 patch.object(recorder.subprocess, "run", return_value=subprocess.CompletedProcess(
+                     command, 0, b"ok\n")) as run, \
+                 patch("builtins.print"):
+                result = recorder.main([
+                    "--plan", str(plan), "--root", str(root), "--profile", str(profile_path),
+                    "--out", str(state), "--reuse-identical",
+                ])
+
+            self.assertEqual(result, 0)
+            self.assertEqual(run.call_count, 1)
+            evidence = [json.loads(path.read_text()) for path in state.glob("*.json")]
+            self.assertEqual(len(evidence), 3)
+            self.assertEqual(sum("reused_from" in item for item in evidence), 2)
+
+    def test_scientific_mission_resume_checks_accepted_negative_results(self):
+        skill = (ROOT / ".agents/skills/alchemy/SKILL.md").read_text()
+        mission = skill.split("## Goal Mission Lifecycle", 1)[1].split("### Dispatch Preflight", 1)[0]
+        mission = " ".join(mission.split())
+        self.assertIn("multiple iterations or milestones", mission)
+        self.assertIn("completed dispositions", mission)
+        self.assertIn("negative results", mission)
+        self.assertIn("equivalent question", mission)
+        self.assertIn("changed scope", mission)
+        self.assertIn("assumptions", mission)
+        self.assertIn("sources", mission)
+        self.assertIn("method", mission)
+        self.assertIn("reassess direction", mission)
+        self.assertIn("A renamed question is not a new iteration.", mission)
+
     def test_opt_in_reuses_execution_but_retains_criterion_records(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -26,7 +26,7 @@ stay inline.
 
 1. Name the change, affected area, and intended result. Say whether you want advice, implementation, or an audit.
 2. Invoke `$alchemy` in Codex or `/alchemy` in Claude Code. The dispatcher selects the route before loading deeper guidance.
-3. Continue from existing decisions when they remain valid. Reopen the specific failed question when new evidence contradicts one. A request to act on earlier findings, such as fixing them all, is routed again from the start.
+3. Continue from relevant completed decisions and dispositions, including negative results; reuse applicable evidence. For an equivalent question, identify changed scope, assumptions, sources, or method, otherwise reassess direction. A renamed question is not a new iteration. Reopen a failed question only when new evidence contradicts it. A request to act on earlier findings, such as fixing them all, is routed again from the start.
 
 An audit starts by measuring the current structure without changing it; a `full audit` then walks every gate. A finding that code should go makes its removal the fix. Alchemy checks structure, not behavior, so an audit lists functional correctness as unchecked, with the command that reviews it. Several selected skills do not automatically require several agents.
 
@@ -38,4 +38,4 @@ You want to extract billing logic from checkout. Alchemy checks whether the extr
 
 [Full skill](../.claude/skills/alchemy/SKILL.md) · [Detailed diagram](design_and_refactor.svg)
 
-<!-- skill-revision: b49fa0483ccf -->
+<!-- skill-revision: 583b83d9fe4e -->

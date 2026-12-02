@@ -173,17 +173,20 @@ the runtime transcript).
    a unique accepted-head match.
    Preserve and report `not_found`, `ambiguous`, or `uncertain`
    results. `REJECT`, `STALE`, `RETRY`, and `ESCALATE` follow governance §4.
-7. **Integrate.** Merge accepted packages in dependency order; serialize
-   conflicts. Record plan criteria and profile verification commands on the
-   integrated head with `scripts/record_evidence.py` (no selection flag, or
-   `--criterion` per command criterion), then add that head to `base.integrated`
-   before dependents start. Immediately after integration and verification
-   pass, run governance §4 `complete` for every registered worktree; report
-   retained paths and continue without a cleanup prompt.
-8. **Verify independently.** Verifiers read the requirements, the integrated
-   diff, the tests, and those evidence logs, and cite the records; they run a
-   command only where no record covers a criterion or to test a suspected
-   finding. A hand-off summary is a claim to test, never evidence.
+7. **Integrate.** Merge in dependency order; serialize conflicts. Record
+   plan criteria with `scripts/record_evidence.py` using `--criterion`; reserve
+   profile verification for final head unless a dependent requires it. Use
+   `--reuse-identical` only for repeated exact, repeat-safe, read-only commands
+   with stable inputs and environment, retaining criterion evidence. Add the head to
+   `base.integrated` before dependents start.
+   Immediately after integration and verification pass, run governance §4
+   `complete` for each registered worktree; report retained paths and continue
+   without prompting.
+8. **Verify independently.** Review requirements, integrated diff, tests and
+   evidence; cite records. Focus on substantive claims; rerun checks only for
+   gaps or suspected findings. Do not repeat passing schema, hash, Git-state or
+   source-resolution checks. Share references, not logs. A hand-off summary is
+   a claim to test, never evidence.
 9. **Correct, bounded.** Before anybody edits, add a plan amendment (yours
    too) and re-run the plan check with `--approved`.
    A cycle answers a blocking or major finding; minor ones stay open. Give the reviewer that head, the correction diff, findings, and current

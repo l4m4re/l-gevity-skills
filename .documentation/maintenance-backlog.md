@@ -1,12 +1,22 @@
-# Deferred Alchemy maintenance backlog
+# Alchemy maintenance backlog
 
-This backlog is separate from the active M1 mission. It records later work
-only; none of these items is authorized by the M1 scope.
+## Completed
 
-- **M2 — Execution and review efficiency:** deterministic administrative
-  validation, local-first verification, and evidence reuse.
-- **M3 — STPT knowledge-index performance:** content-addressed caching,
-  incremental processing, and source classification.
-- **M4 — Autonomous scientific literature discovery:** acquisition,
-  deduplication, and assessment.
-- **R1 — STPT fundamental geometric closure campaign:** resume the campaign.
+- **M1 — Persistent Goal mission lifecycle:** complete; see
+  [m1-goal-lifecycle](../.alchemy/missions/m1-goal-lifecycle.md).
+- **M2 — Execution and review efficiency:** complete on
+  `feat/worktree-lifecycle`. The orchestration guide now reuses only exact,
+  repeat-safe, read-only checks with stable inputs, keeps substantive review
+  independent, and compares new scientific questions with relevant prior
+  dispositions. The focused suites pass (22 performance tests and 32 lifecycle
+  tests), and the independent review passed. The full skill validator stops at
+  a stale scenario transcript because the Claude Code CLI is unavailable.
+
+## Remaining
+
+- **M3 — STPT knowledge-index performance:** consumer-specific; the STPT
+  campaign mission owns this work. No generic Alchemy change is pending.
+- **M4 — Autonomous scientific literature discovery:** pending generic Alchemy
+  capability work and its consumer integration.
+- Project-specific installation, index, and domain work belongs to the
+  consuming repository's mission, not this library backlog.

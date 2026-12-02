@@ -54,13 +54,12 @@ empty command with no active subject returns only this table.
 
 ## Goal Mission Lifecycle
 
-For a long-running Goal with multiple iterations or milestones, load or create a
-tracked Markdown mission at `.alchemy/missions/<id>.md`; a short, single-
-iteration Goal stays inline unless it names a mission. The mission is the
-current campaign authority for objectives and scope, constraints and
-permissions, execution policy, completion and escalation, and persistent
-decisions. Keep `.alchemy/runs/` for ignored execution records. Do not create a
-worktree just to manage or review a mission.
+For long-running Goals with multiple iterations or milestones, use tracked
+`.alchemy/missions/<id>.md`; short Goals may stay inline unless they name one.
+The mission owns campaign objectives, constraints, permissions, policy,
+completion, escalation, and persistent decisions. Keep execution records in
+ignored `.alchemy/runs/`. Do not create a worktree just to manage or review a
+mission.
 
 Keep the campaign mission, the current iteration's bounded objective, and the
 execution plan separate. Plans reference the mission path and the exact-file
@@ -68,17 +67,21 @@ digest used when that iteration was planned; they do not copy the mission.
 Historical plans, hand-offs, and steering explain what happened, but do not
 reopen completed work or override the mission's current state.
 
-For each new human steering instruction, classify it as persistent, one-time,
-or iteration-only. Use the runtime message ID as its event key when available;
+Before a new scientific iteration, inspect relevant completed dispositions,
+including negative results, and reuse evidence. For an equivalent question,
+identify changed scope, assumptions, sources, or method; otherwise reassess
+direction. A renamed question is not a new iteration.
+
+Classify steering instructions as persistent, one-time, or iteration-only. Use
+the runtime message ID as event key when available;
 otherwise use SHA-256 of the whitespace-normalized instruction: UTF-8 bytes
-after collapsing each whitespace run to one ASCII space and trimming ends.
-Before acting, check that key and the current mission: a recorded event or an
-effect already present is a no-op, including after context reconstruction. Persistent steering
-updates the effective mission section and marks the prior decision superseded.
-One-time actions have a stable action ID and acceptance evidence; mark them
-complete as soon as accepted. Iteration-only steering is recorded against that
-iteration and expires with it. Preserve event provenance without treating old
-wording as current instruction.
+after collapsing whitespace runs to one ASCII space and trimming ends. Before
+acting, check the key and current mission: a recorded event or an effect
+already present is a no-op, including after context reconstruction. Persistent
+steering updates the mission section and supersedes the prior
+decision. One-time actions have a stable action ID and acceptance evidence;
+mark them complete when accepted. Record iteration-only steering against its
+iteration; preserve provenance without reviving old wording.
 
 After a significant step and before interruption, update the mission checkpoint
 with the verified commit, completed work, evidence, remaining work, and next
