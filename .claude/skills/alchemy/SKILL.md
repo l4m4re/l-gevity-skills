@@ -137,8 +137,8 @@ unless the user asked for a broader pass. The prerequisites:
 Alchemy owns the core qualification and gate route, not every task domain.
 From skill metadata and project instructions, select any non-Alchemy skill
 whose trigger independently matches the subject, and read only the selected
-companion bodies. A project profile may require companions for its domain,
-stack, UX, security, accessibility, API, release, or evidence rules.
+companion bodies. Profiles may add domain, stack, UX, security, accessibility,
+API, release, or evidence companions.
 
 - When the subject decides where a fact, decision, or document belongs — a
   proposed document, a decision record, an architecture note, a status page, or
@@ -154,6 +154,8 @@ stack, UX, security, accessibility, API, release, or evidence rules.
   are under review, select `observability-design`.
 - When infrastructure is chosen, inherited, or questioned, select
   `infrastructure-fit`.
+- For publications, follow
+  [literature-acquisition.md](references/literature-acquisition.md).
 - When a gate is added over violations, narrowed, suspended, or removed, passes
   on a known-bad input, or cannot evaluate, or a baseline churns, select
   `gate-lifecycle`; it never places a check or decides how it blocks.

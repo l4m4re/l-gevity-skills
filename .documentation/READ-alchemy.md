@@ -38,4 +38,4 @@ You want to extract billing logic from checkout. Alchemy checks whether the extr
 
 [Full skill](../.claude/skills/alchemy/SKILL.md) · [Detailed diagram](design_and_refactor.svg)
 
-<!-- skill-revision: 583b83d9fe4e -->
+<!-- skill-revision: dcfc47a375c7 -->

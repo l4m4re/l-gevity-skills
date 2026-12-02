@@ -219,6 +219,7 @@ SKILL_REQUIRED_TERMS = {
         "select `observability-design`",
         "select `infrastructure-fit`",
         "select `gate-lifecycle`",
+        "[literature-acquisition.md]",
         '**Claim only what ran.**',
         ALCHEMY_RESUMED_STAGE,
         ALCHEMY_UNREAD_COMPANION,
@@ -848,6 +849,13 @@ REFERENCE_REQUIRED_TERMS = {
             "which is unobserved rather than accepted",
             "deferred with no metric or opening trigger",
                 ),
+        "references/literature-acquisition.md": (
+            "search the configured local corpus first",
+            "normalized DOI",
+            "content SHA-256",
+            "do not bypass the restriction",
+            "Keep search, acquisition, indexing, reading, interpretation, independent review, and scientific acceptance as distinct states.",
+        ),
         "references/change-primitives.md": (
             "# Change Primitives — Definitions and Named Specializations",
             "adds no rule of its own",
