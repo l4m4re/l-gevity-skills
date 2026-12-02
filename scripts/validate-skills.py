@@ -851,6 +851,13 @@ REFERENCE_REQUIRED_TERMS = {
                 ),
         "references/literature-acquisition.md": (
             "search the configured local corpus first",
+            "Assess these properties separately for each source:",
+            "| Accessibility | Where the item can currently be read or downloaded, and any access restriction. |",
+            "| Copyright and retention rights | The exact license or permission that allows the planned local copy or redistribution; unknown stays unknown. |",
+            "| Privacy and confidentiality | Whether the material contains personal, confidential, or restricted information. Publicly published work is not confidential only because it is stored in a private archive. |",
+            "| Scientific authority | Source type, publication or review status, authorship, and why this source is suitable for the question. |",
+            "| Relevance | The specific mission premise or discriminator the source may inform. |",
+            "| Assessment | `unassessed` until the relevant content has been read and evaluated in context. |",
             "normalized DOI",
             "content SHA-256",
             "do not bypass the restriction",
