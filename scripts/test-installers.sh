@@ -13,12 +13,6 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# The installers add the Unstoppable adapter when the session shows the app.
-# Clear its variables, so every run here starts outside it wherever the suite
-# itself is run.
-for name in $(env | grep -oE '^(UNSTOPPABLE_CODE|CANOPY)_[A-Za-z0-9_]*' || true); do
-  unset "$name"
-done
 unset L_GEVITY_SKILLS_REPO L_GEVITY_SKILLS_REF || true
 
 fails=0
@@ -163,8 +157,6 @@ for agent in claude codex gemini grok; do
       "$([ -f "$T/$(adapter_file_for "$agent")" ] && echo yes || echo no)" "yes"
     check "workspace profile written" \
       "$([ -f "$T/alchemy-workspace.json" ] && echo yes || echo no)" "yes"
-    check "no Unstoppable files outside Unstoppable" \
-      "$([ -e "$T/.unstoppable-code" ] && echo yes || echo no)" "no"
   else
     check "reports the adapters as not installed" \
       "$(grep -c '^Agent-team adapters: not installed (Python 3 not found)' "$WORK/$agent.log")" "1"
@@ -280,32 +272,6 @@ if [ -n "$PYTHON" ]; then
 fi
 echo
 
-# --- Unstoppable Code gets its pipeline beside the harness's adapter ---
-if [ -n "$PYTHON" ]; then
-  PIPELINE=".unstoppable-code/pipelines/alchemy-multi-agent.yaml"
-
-  echo "== a project with an .unstoppable-code directory gets the pipeline =="
-  T="$WORK/consumer-unstoppable-dir"
-  mkdir -p "$T/.unstoppable-code"
-  ( cd "$T" && bash "$REPO_ROOT/.install/install-codex.sh" ) > "$WORK/unstoppable-dir.log" 2>&1
-  check "reports both adapters" \
-    "$(grep -cx 'Agent-team adapters: codex unstoppable' "$WORK/unstoppable-dir.log")" "1"
-  check "pipeline installed" "$([ -f "$T/$PIPELINE" ] && echo yes || echo no)" "yes"
-  check "harness agent rendered" \
-    "$([ -f "$T/.codex/agents/alchemy-analyst.toml" ] && echo yes || echo no)" "yes"
-  echo
-
-  echo "== a session started by Unstoppable Code gets the pipeline =="
-  T="$WORK/consumer-unstoppable-env"
-  mkdir -p "$T"
-  ( cd "$T" && UNSTOPPABLE_CODE_SESSION=1 bash "$REPO_ROOT/.install/install-claude.sh" ) \
-    > "$WORK/unstoppable-env.log" 2>&1
-  check "reports both adapters" \
-    "$(grep -cx 'Agent-team adapters: claude-code unstoppable' "$WORK/unstoppable-env.log")" "1"
-  check "pipeline installed" "$([ -f "$T/$PIPELINE" ] && echo yes || echo no)" "yes"
-  echo
-fi
-
 MANUAL="python .claude/skills/alchemy-orchestrate/scripts/init_workspace.py --runtime claude-code"
 
 # --- A profile the adapter installer refuses is reported; the skills stay ---
@@ -313,7 +279,7 @@ if [ -n "$PYTHON" ]; then
   echo "== a refused workspace profile does not fail the install =="
   T="$WORK/consumer-bad-profile"
   mkdir -p "$T"
-  printf '{"schema": "alchemy-workspace/1", "execution": {"max_parallel_agents": 0}}\n' \
+  printf '{"schema": "alchemy-workspace/1", "skills": {"roots": ["../outside"]}}\n' \
     > "$T/alchemy-workspace.json"
   ( cd "$T" && bash "$REPO_ROOT/.install/install-claude.sh" ) > "$WORK/bad-profile.log" 2>&1
   check "exit status" "$?" "0"

@@ -2,7 +2,7 @@
 """Install the alchemy-orchestrate runtime adapters into a project.
 
 Usage:
-    init_workspace.py --runtime claude-code|codex|unstoppable|all
+    init_workspace.py --runtime claude-code|codex|all
                       [--root <project dir>] [--profile <alchemy-workspace.json>] [--dry-run]
                       [--uninstall]
 
@@ -46,35 +46,17 @@ SUFFIX = ".l-gevity"
 class Target:
     source: str  # relative to adapters/
     dest: str  # relative to the project root
-    render: bool = True
-    off_overlay: str = ""  # merged in when execution.multi_agent is "off"
 
 
 RUNTIMES: dict[str, tuple[Target, ...]] = {
     "claude-code": (
         Target("claude-code/agents/alchemy-analyst.md", ".claude/agents/alchemy-analyst.md"),
         Target("claude-code/agents/alchemy-implementer.md", ".claude/agents/alchemy-implementer.md"),
-        Target("claude-code/settings.json", ".claude/settings.json",
-               off_overlay="claude-code/settings.multi-agent-off.json"),
+        Target("claude-code/settings.json", ".claude/settings.json"),
     ),
     "codex": (
         Target("codex/agents/alchemy-analyst.toml", ".codex/agents/alchemy-analyst.toml"),
         Target("codex/agents/alchemy-implementer.toml", ".codex/agents/alchemy-implementer.toml"),
-        Target("codex/config.toml", ".codex/config.toml", off_overlay="codex/config.multi-agent-off.toml"),
-    ),
-    "unstoppable": (
-        Target("unstoppable/actions/alchemy-check/action.yml",
-               ".unstoppable-code/actions/alchemy-check/action.yml", render=False),
-        Target("unstoppable/actions/alchemy-check/check.py",
-               ".unstoppable-code/actions/alchemy-check/check.py", render=False),
-        Target("unstoppable/actions/alchemy-snapshot/action.yml",
-               ".unstoppable-code/actions/alchemy-snapshot/action.yml", render=False),
-        Target("unstoppable/actions/alchemy-snapshot/snapshot.py",
-               ".unstoppable-code/actions/alchemy-snapshot/snapshot.py", render=False),
-        Target("unstoppable/pipelines/alchemy-multi-agent.yaml",
-               ".unstoppable-code/pipelines/alchemy-multi-agent.yaml", render=False),
-        Target("unstoppable/review-tracks/alchemy-independent-review.md",
-               ".unstoppable-code/review-tracks/alchemy-independent-review.md", render=False),
     ),
 }
 
@@ -120,12 +102,6 @@ def load_profile(overlay: Path | None) -> dict[str, Any]:
     where = overlay or DEFAULTS
     if profile.get("schema") != PROFILE_SCHEMA:
         raise UsageError(f"{where}: schema must be {PROFILE_SCHEMA!r}")
-    execution = profile.get("execution") or {}
-    cap = execution.get("max_parallel_agents")
-    if isinstance(cap, bool) or not isinstance(cap, int) or cap < 1:
-        raise UsageError(f"{where}: execution.max_parallel_agents must be a positive integer")
-    if execution.get("multi_agent", "auto") not in ("auto", "off"):
-        raise UsageError(f"{where}: execution.multi_agent must be 'auto' or 'off'")
     roots = (profile.get("skills") or {}).get("roots")
     if not isinstance(roots, list) or not roots:
         raise UsageError(f"{where}: skills.roots must be a non-empty list of paths")
@@ -259,16 +235,11 @@ def read_source(relative: str) -> str:
 
 def build(target: Target, profile: dict[str, Any]) -> bytes:
     text = read_source(target.source)
-    off = profile["execution"].get("multi_agent", "auto") == "off" and target.off_overlay
-    if target.render and target.source.endswith(".json"):
+    if target.source.endswith(".json"):
         data = render_json(json.loads(text), profile)
-        if off:
-            data = deep_merge(data, render_json(json.loads(read_source(target.off_overlay)), profile), concat=True)
         text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-    elif target.render:
+    else:
         text = render_text(text, profile)
-        if off:
-            text = text.rstrip("\n") + "\n" + render_text(read_source(target.off_overlay), profile)
     return text.encode("utf-8")
 
 

@@ -259,21 +259,9 @@ for d in $DESTS; do
   write_lock "$dest"
 done
 
-# Agent-team adapters. The skill's own installer renders them and never
-# overwrites a file the project already has. Single-agent runs need none of
-# them, so a missing interpreter or a refused profile is reported, not fatal.
-#
-# Unstoppable Code runs a Claude Code or Codex harness and adds a pipeline of
-# its own, so its adapter is installed beside the harness's. It is recognised
-# by the project's .unstoppable-code directory, or by the variables the app
-# sets in the sessions it starts. grep -c reads to the end of its input, so
-# pipefail sees no SIGPIPE.
+# Optional Claude Code or Codex agent definitions.
+# Existing project files are preserved by init_workspace.py.
 ADAPTER_RUNTIMES="$ADAPTER_RUNTIME"
-if [ -d "$TARGET/.unstoppable-code" ] ||
-   [ "$(env | grep -cE '^(UNSTOPPABLE_CODE|CANOPY)_' || true)" -gt 0 ]; then
-  ADAPTER_RUNTIMES="${ADAPTER_RUNTIMES:+$ADAPTER_RUNTIMES }unstoppable"
-fi
-
 ADAPTER_REPORT="none shipped for $AGENT; runs stay single-agent"
 if [ -n "$ADAPTER_RUNTIMES" ]; then
   INIT="$PRIMARY_SKILLS_DIR/alchemy-orchestrate/scripts/init_workspace.py"

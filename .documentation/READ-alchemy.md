@@ -1,41 +1,18 @@
-# Alchemy: choose the right amount of engineering
+# Alchemy: use the right amount of engineering
 
-Alchemy routes a change to the engineering questions it needs, in the right order. Use it when you want help deciding which skills apply to a design, refactor, or audit.
+Alchemy routes a request to the engineering questions that can change its outcome.
 
-## Core concepts
+| Route | Use |
+|---|---|
+| SKIP | Routine local work |
+| DIRECT | One named gate or companion |
+| ADAPTIVE | Structural change or audit; select only relevant stages |
+| FULL | The user explicitly asks to walk all gates |
 
-```mermaid
-flowchart LR
-    C["Change"] -->|Routine| S["SKIP<br/>Local edit"]
-    C -->|One question| D["DIRECT<br/>One skill"]
-    C -->|Structural| A["ADAPTIVE<br/>Needed skills"]
-    C -->|Explicit full request| F["FULL<br/>All gates"]
-```
+For structural work, start with necessity. Ground requirements when they are unclear, then use architecture, placement, complexity, enforcement, and verification only as needed. Optimization follows a stable measured baseline.
 
-For structural work, establish the problem and its worth before designing. Then check readiness, design the boundaries, measure complexity, enforce the rules, and place defect checks. Optimize in a later iteration, after the change ships and has a measured baseline; on a system already running, measure the baseline first.
+A long-running goal may use one tracked mission for its objective, current knowledge, unresolved questions, and next useful action. Do not turn each task into a plan, handoff, or ledger.
 
-A subsystem is where change lands; an increment is what changes. An aspect is one obligation and mechanism spanning subsystems. An iteration delivers and measures an increment.
+The coordinating agent chooses whether delegation helps. Important changes benefit from independent review of the actual work. Preserve user changes and use Git for recovery and history.
 
-For a Goal with multiple iterations, persist current campaign intent,
-constraints, steering state, and the verified resume checkpoint in a tracked
-`.alchemy/missions/<id>.md` file. Plans link to that mission; completed
-iteration records are history, not instructions to repeat. A short Goal can
-stay inline.
-
-## Apply it
-
-1. Name the change, affected area, and intended result. Say whether you want advice, implementation, or an audit.
-2. Invoke `$alchemy` in Codex or `/alchemy` in Claude Code. The dispatcher selects the route before loading deeper guidance.
-3. Continue from relevant completed decisions and dispositions, including negative results; reuse applicable evidence. For an equivalent question, identify changed scope, assumptions, sources, or method, otherwise reassess direction. A renamed question is not a new iteration. Reopen a failed question only when new evidence contradicts it. A request to act on earlier findings, such as fixing them all, is routed again from the start.
-
-An audit starts by measuring the current structure without changing it; a `full audit` then walks every gate. A finding that code should go makes its removal the fix. Alchemy checks structure, not behavior, so an audit lists functional correctness as unchecked, with the command that reviews it. Several selected skills do not automatically require several agents.
-
-## Project example
-
-You want to extract billing logic from checkout. Alchemy checks whether the extraction is worthwhile, whether the work is ready, where billing belongs, and whether the proposed structure improves complexity. Agreed dependency rules ship with the change. A copy edit takes the SKIP route.
-
-> `$alchemy` Review extracting billing from `checkout/`. Keep the scope to this boundary and reuse existing requirement decisions.
-
-[Full skill](../.claude/skills/alchemy/SKILL.md) · [Detailed diagram](design_and_refactor.svg)
-
-<!-- skill-revision: dcfc47a375c7 -->
+[Full skill](../.claude/skills/alchemy/SKILL.md)

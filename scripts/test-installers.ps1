@@ -22,12 +22,6 @@ $global:LASTEXITCODE = 0
 Remove-Item Env:L_GEVITY_SKILLS_REPO -ErrorAction SilentlyContinue
 Remove-Item Env:L_GEVITY_SKILLS_REF -ErrorAction SilentlyContinue
 
-# The installers add the Unstoppable adapter when the session shows the app.
-# Clear its variables, so every run here starts outside it wherever the suite
-# itself is run.
-Get-ChildItem env: | Where-Object { $_.Name -match '^(UNSTOPPABLE_CODE|CANOPY)_' } |
-    ForEach-Object { Remove-Item -LiteralPath "env:$($_.Name)" }
-
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $script:Fails = 0
 $script:Checks = 0
@@ -247,9 +241,7 @@ function Invoke-Suite($Exe, $ExeLabel) {
                     (Test-Path (Join-Path $consumer (Adapter-FileFor $agent))) $true
                 Check "workspace profile written" `
                     (Test-Path (Join-Path $consumer 'alchemy-workspace.json')) $true
-                Check "no Unstoppable files outside Unstoppable" `
-                    (Test-Path (Join-Path $consumer '.unstoppable-code')) $false
-            } else {
+                            } else {
                 Check "reports the adapters as not installed" `
                     ($run.Output -match '(?m)^Agent-team adapters: not installed \(Python 3 not found\)') $true
             }
@@ -346,36 +338,6 @@ function Invoke-Suite($Exe, $ExeLabel) {
             Check "rendered settings sidecarred" (Test-Path "$settings.l-gevity") $true
         }
 
-        # --- Unstoppable Code gets its pipeline beside the harness's adapter ---
-        if ($havePython) {
-            $pipeline = '.unstoppable-code/pipelines/alchemy-multi-agent.yaml'
-
-            Write-Host ""
-            Write-Host "== a project with an .unstoppable-code directory gets the pipeline =="
-            $consumer = Join-Path $work 'consumer-unstoppable-dir'
-            New-Item -ItemType Directory -Path (Join-Path $consumer '.unstoppable-code') -Force | Out-Null
-            $byDir = Invoke-Installer $Exe 'codex' $consumer $archive
-            Check "reports both adapters" `
-                ($byDir.Output -match '(?m)^Agent-team adapters: codex unstoppable\r?$') $true
-            Check "pipeline installed" (Test-Path (Join-Path $consumer $pipeline)) $true
-            Check "harness agent rendered" `
-                (Test-Path (Join-Path $consumer '.codex/agents/alchemy-analyst.toml')) $true
-
-            Write-Host ""
-            Write-Host "== a session started by Unstoppable Code gets the pipeline =="
-            $consumer = Join-Path $work 'consumer-unstoppable-env'
-            New-Item -ItemType Directory -Path $consumer -Force | Out-Null
-            $env:UNSTOPPABLE_CODE_SESSION = '1'
-            try {
-                $byEnv = Invoke-Installer $Exe 'claude' $consumer $archive
-            } finally {
-                Remove-Item -LiteralPath 'env:UNSTOPPABLE_CODE_SESSION'
-            }
-            Check "reports both adapters" `
-                ($byEnv.Output -match '(?m)^Agent-team adapters: claude-code unstoppable\r?$') $true
-            Check "pipeline installed" (Test-Path (Join-Path $consumer $pipeline)) $true
-        }
-
         $manual = [regex]::Escape('python .claude/skills/alchemy-orchestrate/scripts/init_workspace.py --runtime claude-code')
 
         # --- A profile the adapter installer refuses is reported; the skills stay ---
@@ -385,7 +347,7 @@ function Invoke-Suite($Exe, $ExeLabel) {
             $consumer = Join-Path $work 'consumer-bad-profile'
             New-Item -ItemType Directory -Path $consumer -Force | Out-Null
             Set-Content -LiteralPath (Join-Path $consumer 'alchemy-workspace.json') `
-                -Value '{"schema": "alchemy-workspace/1", "execution": {"max_parallel_agents": 0}}'
+                -Value '{"schema": "alchemy-workspace/1", "skills": {"roots": ["../outside"]}}'
             $refused = Invoke-Installer $Exe 'claude' $consumer $archive
             Check "exit status" $refused.ExitCode 0
             Check "failure reported with the command to rerun" `

@@ -210,22 +210,11 @@ try {
         $Lock | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $DestAbs $LockName) -Encoding utf8
     }
 
-    # Agent-team adapters. The skill's own installer renders them and never
-    # overwrites a file the project already has. Single-agent runs need none of
-    # them, so a missing interpreter or a refused profile is reported, not fatal.
-    #
-    # Unstoppable Code runs a Claude Code or Codex harness and adds a pipeline
-    # of its own, so its adapter is installed beside the harness's. It is
-    # recognised by the project's .unstoppable-code directory, or by the
-    # variables the app sets in the sessions it starts.
+        # Optional Claude Code or Codex agent definitions.
+    # Existing project files are preserved by init_workspace.py.
     $AdapterRuntimes = @()
     if ($AdapterRuntime) { $AdapterRuntimes += $AdapterRuntime }
-    if ((Test-Path (Join-Path $Target '.unstoppable-code')) -or
-        (Get-ChildItem env: | Where-Object { $_.Name -match '^(UNSTOPPABLE_CODE|CANOPY)_' })) {
-        $AdapterRuntimes += 'unstoppable'
-    }
-
-    $AdapterReport = "none shipped for $Agent; runs stay single-agent"
+$AdapterReport = "none shipped for $Agent; runs stay single-agent"
     if ($AdapterRuntimes.Count -gt 0) {
         $Init = "$PrimarySkillsDir/alchemy-orchestrate/scripts/init_workspace.py"
         $Python = Find-Python3
