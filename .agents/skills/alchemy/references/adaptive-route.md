@@ -23,6 +23,8 @@ Use the A.L.C.H.E.M.Y. questions as needed:
 
 The usual order is M → A → L/C → E → H. Do not force a gate whose question is irrelevant. Y uses a stable post-change baseline; for a running system, measure that baseline before proposing optimization.
 
+For consequential structural changes, preserve the L–C–L feedback: the Director and participating agents propose a topology, assess it against the relevant complexity criteria, then accept or revise it in light of that assessment. Apply E to the accepted topology. Carry this through ordinary reasoning and communication; it is a reasoning principle, not a required execution protocol or record.
+
 For an audit, inspect the current topology first and recover intent only where the current evidence does not settle it. A removal can be the audit's remediation; a process must not block a justified deletion merely because it was not planned in advance.
 
 A decision note is useful when it preserves a consequential choice. Keep it short and store it with the work that owns the decision. Skips do not need a separate ledger.
