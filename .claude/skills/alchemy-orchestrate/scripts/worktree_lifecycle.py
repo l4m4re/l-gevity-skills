@@ -340,7 +340,27 @@ def _absolute_worktree_path(root: Path, value: str) -> Path:
     path = Path(value)
     if not path.is_absolute():
         path = root / path
-    return path.resolve()
+    resolved = path.resolve()
+    try:
+        relative = resolved.relative_to(root)
+    except ValueError as exc:
+        raise LifecycleError(
+            "package worktrees must be direct children of the primary workspace's .worktree directory"
+        ) from exc
+    if len(relative.parts) != 2 or relative.parts[0] != ".worktree":
+        raise LifecycleError(
+            "package worktrees must be direct children of the primary workspace's .worktree directory"
+        )
+    ignored = _git(
+        root,
+        ["check-ignore", "--quiet", "--no-index", "--", relative.as_posix()],
+        check=False,
+    )
+    if ignored.returncode != 0:
+        raise LifecycleError(
+            "package worktree path is not Git-ignored; add /.worktree/ to the primary workspace .gitignore"
+        )
+    return resolved
 
 
 def register(

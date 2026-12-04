@@ -4,6 +4,10 @@ One agent is usually enough. Delegate when work is independent or a separate rev
 
 The coordinating agent reads results, checks the actual work, resolves conflicts, and owns integration. Messages or readable notes are enough; there is no required plan, budget, handoff schema, or clean-worktree gate.
 
-Use a worktree when isolation helps. Keep useful command output when another contributor can reuse it. Commit and push authorized progress on the existing branch.
+Use a worktree only when independent concurrent work needs branch or filesystem isolation. Keep useful command output when another contributor can reuse it. Commit and push authorized progress on the existing branch.
+
+The primary workspace is the default for sequential work. A new branch, agent, review, or mission alone does not justify a separate worktree. For independent concurrent work that needs isolation, use a direct child of `.worktree/` in the primary workspace; confirm Git ignores it and that it remains visible and persistent. Keep durable data in the primary workspace and remove owned worktrees after successful integration and preservation.
+
+For every active mission, the coordinator checks `.alchemy/incoming/<mission-id>/` in the primary workspace after each meaningful step or review and before the next. Keep the mission document as the current mission definition. Preserve original steers under `.local/steering/<mission-id>/originals/` and their processing records under `.local/steering/<mission-id>/processed/`.
 
 [Full skill](../.claude/skills/alchemy-orchestrate/SKILL.md)

@@ -15,7 +15,7 @@ The agent adapters are optional. To install them manually, run:
     python .agents/skills/alchemy-orchestrate/scripts/init_workspace.py --runtime claude-code
     python .agents/skills/alchemy-orchestrate/scripts/init_workspace.py --runtime codex
 
-The adapters provide a read-only reviewer and an implementer. They do not set agent budgets or require a plan or handoff. A worktree and command-evidence recorder are available when they help.
+The adapters provide a read-only reviewer and an implementer. They do not set agent budgets or require a plan or handoff. A worktree and command-evidence recorder are available when they help. Sequential work stays in the primary workspace; use an additional worktree only for concurrent isolation, at `.worktree/<name>` under that workspace.
 
 ## Use Alchemy
 
@@ -29,6 +29,8 @@ The adapters provide a read-only reviewer and an implementer. They do not set ag
 The structural gates ask whether work is necessary (M), well designed (A), placed well (L), simpler (C), worth enforcing (E), and verified at the right stage (H). Y optimizes from a stable measured baseline. See the [Alchemy guide](.documentation/READ-alchemy.md).
 
 For a long-running goal, keep current intent, useful findings, open questions, and the next action in one tracked mission. Git history preserves earlier state; do not make a new plan or report for each small task.
+
+At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in the primary workspace for owner steers. Keep the mission document current and coherent, and preserve steer originals and processing records separately. See the [orchestration guide](.documentation/READ-alchemy-orchestrate.md) for workspace and steering details.
 
 ## Skills
 

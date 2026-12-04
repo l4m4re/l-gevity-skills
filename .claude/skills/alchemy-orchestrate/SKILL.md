@@ -21,9 +21,21 @@ The lead reads the substantive result and the changed files, resolves conflicts,
 
 ## Workspaces and Git
 
-Keep existing user changes safe. A clean repository is not a general precondition. Use the current workspace for sequential work; use a worktree when concurrent edits or isolation make it worthwhile.
+Keep existing user changes safe. A clean repository is not a general precondition. Use the primary workspace for sequential work. A new mission, branch, agent, reviewer, or work package does not by itself justify another worktree. Create one only when independent concurrent work needs branch or filesystem isolation.
+
+When isolation is needed, create the worktree as a direct child of `<primary-workspace>/.worktree/<meaningful-name>/`. Ensure `/.worktree/` is Git-ignored before creating it, keep it visible from the primary VS Code workspace, and in a devcontainer confirm the primary workspace path is on persistent host-backed storage. Do not nest `.worktree` directories. If the runtime cannot place a worktree there, use the primary workspace or another runtime that can.
+
+Keep project data relative to the primary workspace wherever practical. Use `.local/<mission-id>/` for persistent private data and `.staging/<mission-id>/` for recoverable intermediate results; keep both outside disposable task worktrees when they must survive cleanup. Keep `/tmp` for immediately disposable files. Writes to `$HOME` are for global tool configuration, authentication, and required infrastructure. Before removing an Alchemy-created worktree, integrate its changes and preserve required results in the primary workspace. Clean obsolete worktrees instead of relocating them. Use `worktree_lifecycle.py` only for worktrees it can verify as owned, clean, and integrated.
 
 Commit coherent progress to preserve recovery and history. Push to the active branch as part of the task when authorized. Never force-push or discard another contributor's work to make a workflow pass.
+
+## Continuous mission steering
+
+The shared owner-steer inbox is `.alchemy/incoming/<mission-id>/` in the primary workspace. Read it from that workspace even when an agent is working in a secondary worktree. Keep one original file per steer under the intended mission ID; leave a steer in the inbox and ask for routing if its mission is missing or ambiguous.
+
+At each mission boundary, check for new files and compare their content digests with the mission's processing records before applying them. Classify each steer in context. Update the tracked mission document only to reflect the current objective, requirements, and constraints; update the remaining execution plan for one-time or iteration-level changes. Preserve the original steer verbatim under `.local/steering/<mission-id>/originals/` and record its digest, disposition, resulting mission change or reason for no change, and relevant commit under `.local/steering/<mission-id>/processed/`. Keep both outside the mission document. Once the original and processing record are persisted and the digest is verified, remove the input file from the inbox. Continue with the next useful step after processing clear steers; ask only when the steer is ambiguous or requires an authority the mission does not have. Make a final inbox check before declaring the mission complete.
+
+Do not introduce a watcher or background service for the inbox. The coordinator performs these checks at the boundaries above and owns mission updates.
 
 ## Optional helpers
 

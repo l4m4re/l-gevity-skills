@@ -37,6 +37,8 @@ Use an existing tracked .alchemy/missions/<id>.md when it materially helps conti
 
 Keep run notes, command output, or source snapshots only when they help someone reproduce or review work. A short goal needs no mission file or plan.
 
+For an active mission, continuous steering is part of the execution cycle. After each meaningful step, work package, hand-off, or review—and before starting the next—check the primary workspace's `.alchemy/incoming/<mission-id>/` for unprocessed owner steers. Integrate mission-level changes into the mission's current objective, requirements, and constraints; update the remaining plan when needed. Make one final check before completion. Keep the mission document as the current definition, not a progress report or steer log. The orchestration skill defines how to preserve originals and processing provenance.
+
 ## Collaboration
 
 The coordinating agent owns the goal, chooses whether delegation helps, and integrates the result. Delegate when work is independent or a separate review adds meaningful assurance. Give each agent a clear objective, relevant context, and file ownership when edits may overlap. There is no required agent count, call budget, retry count, plan schema, or handoff format.
@@ -45,7 +47,7 @@ Review important changes by examining the actual reasoning, evidence, and diff. 
 
 ## Git and workspaces
 
-Preserve existing user changes and unrelated work. A globally clean workspace is not a prerequisite. Use a worktree when it provides useful isolation, not by default. Use Git to preserve coherent progress and historical context; commit and push to the active branch when the task authorizes it. Never force-push or discard work to satisfy a process gate.
+Preserve existing user changes and unrelated work. A globally clean workspace is not a prerequisite. Use the primary workspace for sequential work. Add a worktree only when independent concurrent work needs branch or filesystem isolation; a new mission, branch, agent, or review alone does not justify one. Follow the orchestration skill for placement, persistence, and cleanup. Use Git to preserve coherent progress and historical context; commit and push to the active branch when the task authorizes it. Never force-push or discard work to satisfy a process gate.
 
 ## Output
 

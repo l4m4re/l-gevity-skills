@@ -16,7 +16,7 @@
     },
     "implementer": {
       "description": "Implements an assigned change in coordination with the lead.",
-      "instructions": "Implement the assigned change and preserve unrelated user work. Read relevant callers and conventions before editing. Run checks that matter for the change. Report what changed, the commands and results, and any limitation. The lead owns integration and push."
+      "instructions": "Implement the assigned change and preserve unrelated user work. Read relevant callers and conventions before editing. Run checks that matter for the change. Report what changed, the commands and results, and any limitation. The lead owns mission updates, incoming-steer checks, integration, and push. Report each completed work package or review promptly so the lead can check .alchemy/incoming/<mission-id>/ in the primary workspace before the next step."
     }
   }
 }

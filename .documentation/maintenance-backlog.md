@@ -18,9 +18,14 @@
   verified fork commit; the STPT campaign records its lawful acquisition and
   indexing demonstration without promoting scientific claims.
 
+## Active
+
+- **M5 — Workspace locality and continuous steering:** active; see
+  [m5-workspace-locality-steering](../.alchemy/missions/m5-workspace-locality-steering.md).
+
 ## Remaining
 
 - **M3 — STPT knowledge-index performance:** consumer-specific; the STPT
-  campaign mission owns this work. No generic Alchemy change is pending.
+  campaign mission owns this work.
 - Project-specific installation, index, and domain work belongs to the
   consuming repository's mission, not this library backlog.

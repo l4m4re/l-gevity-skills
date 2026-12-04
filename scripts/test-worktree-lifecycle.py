@@ -6,6 +6,7 @@ from __future__ import annotations
 import concurrent.futures
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -38,8 +39,11 @@ class WorktreeLifecycle(unittest.TestCase):
         subprocess.run(["git", "init", "--quiet", "--initial-branch=main", str(self.root)], check=True)
         git(self.root, "config", "user.name", "Alchemy Test")
         git(self.root, "config", "user.email", "alchemy-test@example.invalid")
+        git(self.root, "config", "core.excludesFile", os.devnull)
+        (self.root / ".gitignore").write_text("/.worktree/\n", encoding="utf-8")
         (self.root / "tracked.txt").write_text("base\n", encoding="utf-8")
         git(self.root, "add", "tracked.txt")
+        git(self.root, "add", ".gitignore")
         git(self.root, "commit", "--quiet", "-m", "base")
         state_dir = self.root / ".alchemy/runs"
         state_dir.mkdir(parents=True)
@@ -63,7 +67,7 @@ class WorktreeLifecycle(unittest.TestCase):
         return self.lifecycle("begin", "--run-dir", self.run_dir)
 
     def add_worktree(self, package: str, *, commit: bool = True) -> tuple[Path, str]:
-        path = self.scratch / "worktrees" / package
+        path = self.root / ".worktree" / package
         path.parent.mkdir(parents=True, exist_ok=True)
         branch = f"alchemy/{package}/1"
         git(self.root, "worktree", "add", "--quiet", "-b", branch, str(path), "HEAD")
@@ -83,7 +87,7 @@ class WorktreeLifecycle(unittest.TestCase):
         commit: bool = True,
         owner_thread_id: str | None = None,
     ) -> tuple[Path, str]:
-        path = self.scratch / ".codex/worktrees" / f"thread-{package}" / "repo"
+        path = self.root / ".worktree" / f"codex-{package}"
         path.parent.mkdir(parents=True, exist_ok=True)
         branch = f"alchemy/{package}/1"
         git(self.root, "worktree", "add", "--quiet", "-b", branch, str(path), "HEAD")
@@ -331,9 +335,58 @@ class WorktreeLifecycle(unittest.TestCase):
         self.assertTrue(path.exists())
         self.assertIn(str(path.resolve()), git(self.root, "worktree", "list", "--porcelain"))
 
+    def test_package_worktree_outside_primary_workspace_is_rejected(self) -> None:
+        self.begin()
+        path = self.scratch / "external-worktrees" / "P1"
+        path.parent.mkdir(parents=True)
+        git(self.root, "worktree", "add", "--quiet", "-b", "alchemy/P1/1", str(path), "HEAD")
+        (path / "P1.txt").write_text("P1\n", encoding="utf-8")
+        git(path, "add", "P1.txt")
+        git(path, "commit", "--quiet", "-m", "P1 change")
+        head = git(path, "rev-parse", "HEAD")
+
+        self.lifecycle(
+            "register", "--run-dir", self.run_dir, "--package", "P1", "--path", str(path),
+            "--origin", "runtime", "--expected-head", head, expected_exit=2,
+        )
+
+        self.assertTrue(path.exists())
+        self.assertFalse((self.root / self.run_dir / "worktrees/P1-1.json").exists())
+
+    def test_package_worktree_must_be_direct_child_of_worktree_directory(self) -> None:
+        self.begin()
+        path = self.root / ".worktree" / "nested" / "P1"
+        path.parent.mkdir(parents=True)
+        git(self.root, "worktree", "add", "--quiet", "-b", "alchemy/P1/1", str(path), "HEAD")
+        (path / "P1.txt").write_text("P1\n", encoding="utf-8")
+        git(path, "add", "P1.txt")
+        git(path, "commit", "--quiet", "-m", "P1 change")
+        head = git(path, "rev-parse", "HEAD")
+
+        self.lifecycle(
+            "register", "--run-dir", self.run_dir, "--package", "P1", "--path", str(path),
+            "--origin", "runtime", "--expected-head", head, expected_exit=2,
+        )
+
+        self.assertTrue(path.exists())
+        self.assertFalse((self.root / self.run_dir / "worktrees/P1-1.json").exists())
+
+    def test_package_worktree_requires_git_ignore_rule(self) -> None:
+        self.begin()
+        path, head = self.add_worktree("P1")
+        (self.root / ".gitignore").write_text("", encoding="utf-8")
+
+        self.lifecycle(
+            "register", "--run-dir", self.run_dir, "--package", "P1", "--path", str(path),
+            "--origin", "runtime", "--expected-head", head, expected_exit=2,
+        )
+
+        self.assertTrue(path.exists())
+        self.assertFalse((self.root / self.run_dir / "worktrees/P1-1.json").exists())
+
     def test_replaced_worktree_at_same_path_is_retained(self) -> None:
         self.begin()
-        path = self.scratch / "worktrees" / "P1"
+        path = self.root / ".worktree" / "P1"
         path.parent.mkdir(parents=True)
         git(self.root, "worktree", "add", "--quiet", "--detach", str(path), "HEAD")
         head = git(path, "rev-parse", "HEAD")
@@ -352,7 +405,7 @@ class WorktreeLifecycle(unittest.TestCase):
         baseline = self.scratch / "user worktree"
         git(self.root, "worktree", "add", "--quiet", "-b", "user/long-lived", str(baseline), "HEAD")
         self.begin()
-        path = self.scratch / "worktrees" / "P1"
+        path = self.root / ".worktree" / "P1"
         path.parent.mkdir(parents=True)
         git(self.root, "worktree", "add", "--quiet", "--detach", str(path), "HEAD")
         head = git(path, "rev-parse", "HEAD")
@@ -418,8 +471,10 @@ class WorktreeLifecycle(unittest.TestCase):
         profile = json.loads((skill_root / "assets/alchemy-workspace.json").read_text(encoding="utf-8"))
         claude_settings = json.loads((skill_root / "adapters/claude-code/settings.json").read_text(encoding="utf-8"))
 
-        self.assertIn("when concurrent edits or isolation make it worthwhile", orchestration)
-        self.assertIn("worktree_lifecycle.py manages a worktree when isolation is useful", orchestration)
+        self.assertIn("A new mission, branch, agent, reviewer, or work package does not by itself justify another worktree.", orchestration)
+        self.assertIn("direct child of `<primary-workspace>/.worktree/<meaningful-name>/`", orchestration)
+        self.assertIn(".alchemy/incoming/<mission-id>/", orchestration)
+        self.assertIn(".local/steering/<mission-id>/processed/", orchestration)
         self.assertIn("optional reviewer and implementer definitions", adapter_readme)
         self.assertIn("Implement the assigned change", profile["envelopes"]["implementer"]["instructions"])
         self.assertNotIn("max_turns", json.dumps(profile))
@@ -468,7 +523,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.begin()
         agent_id = self.codex_thread_id("P1")
         package_path, head = self.add_codex_worktree("P1", owner_thread_id=agent_id)
-        user_path = self.scratch / ".codex/worktrees/user-thread/repo"
+        user_path = self.root / ".worktree/user-thread"
         user_path.parent.mkdir(parents=True, exist_ok=True)
         git(self.root, "worktree", "add", "--quiet", "-b", "user/long-lived", str(user_path), head)
         git_dir = Path(git(user_path, "rev-parse", "--git-dir"))
@@ -502,7 +557,7 @@ class WorktreeLifecycle(unittest.TestCase):
         self.begin()
         thread_id = self.codex_thread_id("P1")
         first_path, head = self.add_codex_worktree("P1", owner_thread_id=thread_id)
-        second_path = self.scratch / ".codex/worktrees/thread-two/repo"
+        second_path = self.root / ".worktree/thread-two"
         second_path.parent.mkdir(parents=True, exist_ok=True)
         git(self.root, "worktree", "add", "--quiet", "--detach", str(second_path), head)
         git_dir = Path(git(second_path, "rev-parse", "--git-dir"))
@@ -525,7 +580,7 @@ class WorktreeLifecycle(unittest.TestCase):
         first_thread = self.codex_thread_id("P1")
         second_thread = self.codex_thread_id("P2")
         first_path, head = self.add_codex_worktree("P1", owner_thread_id=first_thread)
-        second_path = self.scratch / ".codex/worktrees/thread-two/repo"
+        second_path = self.root / ".worktree/thread-two"
         second_path.parent.mkdir(parents=True, exist_ok=True)
         git(self.root, "worktree", "add", "--quiet", "--detach", str(second_path), head)
         git_dir = Path(git(second_path, "rev-parse", "--git-dir"))
