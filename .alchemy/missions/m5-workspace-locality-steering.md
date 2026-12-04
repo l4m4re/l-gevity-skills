@@ -1,7 +1,7 @@
 # M5 — Workspace locality and continuous steering
 
 Mission ID: `m5-workspace-locality-steering`
-Status: Active
+Status: Complete
 
 ## Objective
 
@@ -32,5 +32,4 @@ owner-steer intake part of every active mission boundary.
 
 ## Next action
 
-Implement and verify these contracts in the shared Alchemy source and the STPT
-consumer integration, then review and publish the changes.
+None.

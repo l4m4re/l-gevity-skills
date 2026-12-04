@@ -18,9 +18,13 @@
   verified fork commit; the STPT campaign records its lawful acquisition and
   indexing demonstration without promoting scientific claims.
 
-## Active
-
-- **M5 — Workspace locality and continuous steering:** active; see
+- **M5 — Workspace locality and continuous steering:** complete on
+  `feat/worktree-lifecycle`. The shared skills now require the primary
+  workspace and mission-scoped inbox checks; the lifecycle helper rejects
+  external, nested, and unignored package worktrees. STPT's installed Alchemy
+  pin and local execution instructions were updated. The 34 lifecycle tests,
+  117 installer checks, and 72-file mirror validation passed; the independent
+  review found no material issues. See
   [m5-workspace-locality-steering](../.alchemy/missions/m5-workspace-locality-steering.md).
 
 ## Remaining
