@@ -30,7 +30,7 @@ The structural gates ask whether work is necessary (M), well designed (A), place
 
 For a long-running goal, keep current intent, useful findings, open questions, and the next action in one tracked mission. Git history preserves earlier state; do not make a new plan or report for each small task.
 
-At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in the primary workspace for owner steers. Keep the mission document current and coherent, and preserve steer originals and processing records separately. See the [orchestration guide](.documentation/READ-alchemy-orchestrate.md) for workspace and steering details.
+At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in the primary workspace for owner steers. Receive repository-safe tracked steers through ordinary upstream integration at commit/push boundaries; acknowledge processed tracked steers by committing their removal with any mission changes. Keep the mission document current and coherent, and preserve steer originals and processing records separately. See the [orchestration guide](.documentation/READ-alchemy-orchestrate.md) for workspace and steering details.
 
 ## Skills
 

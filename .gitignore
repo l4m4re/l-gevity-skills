@@ -3,5 +3,3 @@ __pycache__/
 /.worktree/
 /.local/
 /.staging/
-/.alchemy/incoming/**
-!/.alchemy/incoming/README.md
