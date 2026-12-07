@@ -2,9 +2,9 @@
 name: fundamental-reasoning
 description: >-
   Build and revise causal explanations from a system's stated premises and
-  evidence. Use when a task needs a first-principles or cross-domain account
-  that integrates local results into a coherent model; not for routine
-  calculation or implementation planning alone.
+  accumulated evidence. Use when cross-domain discovery or synthesis is needed
+  to connect findings into a coherent model; not for routine calculation or
+  implementation planning alone.
 ---
 
 # Fundamental Reasoning
@@ -35,13 +35,34 @@ Separate the direction of explanation:
   consequence. Keep their assumptions attached and do not silently make them
   premises of the target explanation.
 
-Work from premises toward consequences and observable differences. Prefer the
-fewest added entities or mechanisms that explain the evidence, but do not protect
-a favored premise from counterevidence. Look for causal structure, geometry,
-flows, boundaries, invariants, and system interactions; use diagrams, analogies,
-or cross-domain mechanisms to reveal candidate explanations, then test whether
-the transferred mechanism actually fits. Compare alternatives where they predict
-different observations. Preserve negative results and unresolved bridges.
+Search accumulated knowledge across disciplines, abstraction levels, and
+earlier investigations, including negative findings. Use textual search and,
+when available, knowledge graphs, dependency maps, and cross-references
+together. Follow incoming and outgoing relations, shared dependencies, indirect
+connections, and unresolved or apparently disconnected findings. Treat those
+links as routes to inspect and sources of hypotheses, never as evidence by
+themselves. This exploration can uncover a better question than the one first
+posed.
+
+Reason deductively, inductively, and abductively. Derive consequences from
+stated premises; infer patterns from observations across cases; and propose
+candidate mechanisms that could explain several otherwise disconnected
+findings. Keep abductive explanations provisional: work out what each predicts,
+compare competing accounts, and seek observations or derivations that could
+distinguish or disconfirm them. Synthesize results to generate and revise
+explanatory hypotheses, not only to summarize completed analyses; preserve
+asymmetries, negative results, counterevidence, and unresolved bridges.
+
+Build a coherent mental model of the relevant entities, states, geometry,
+dynamics, flows, boundaries, and interactions. Use visual or geometric
+reasoning, diagrams, analogies, and cross-domain mechanisms when they clarify
+that model, then check whether the transferred mechanism actually fits. Ask
+why a structure arises and persists, and what selects it over alternatives.
+Before introducing another entity, field, parameter, or constraint, test
+whether the observed behavior can emerge from mechanisms already supported by
+the evidence; add complexity when demonstrated limitations require it. Prefer
+the fewest added mechanisms that explain the evidence, but do not protect a
+favored premise from counterevidence.
 
 Mathematical consistency, dimensional agreement, geometric resemblance, and a
 successful simulation can support a consequence without establishing a physical
