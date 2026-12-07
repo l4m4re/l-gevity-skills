@@ -11,7 +11,9 @@ Alchemy routes a request to the engineering questions that can change its outcom
 
 For structural work, start with necessity. Ground requirements when they are unclear, then use architecture, placement, complexity, enforcement, and verification only as needed. Optimization follows a stable measured baseline.
 
-A long-running goal may use one tracked mission for its objective, current knowledge, unresolved questions, and next useful action. Do not turn each task into a plan, handoff, or ledger.
+Use `fundamental-reasoning` when the task needs a causal explanation or a coherent model derived from premises and evidence across multiple results. Keep premises, observations, derived consequences, effective descriptions, and comparator assumptions distinct; reassess local work against the original question.
+
+A long-running goal may use one tracked mission for its objective, current integrated understanding, unresolved questions, and next useful action. Integrate findings into their canonical knowledge owner as work proceeds; retain evidence, assumptions, negative results, provenance, and uncertainty. Use Git history for earlier formulations instead of making a current synthesis an append-only journal. For explanatory work, use `fundamental-reasoning` to connect local results to the target and revisit the model as evidence changes. Do not turn each task into a plan, handoff, or ledger.
 
 At each meaningful boundary of an active mission, check .alchemy/incoming/<mission-id>/ in the primary workspace for owner steers. Update the mission definition only when its current objectives, requirements, or constraints change; keep original steers and processing provenance separately under .local/steering/<mission-id>/.
 

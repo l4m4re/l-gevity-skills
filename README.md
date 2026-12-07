@@ -38,6 +38,7 @@ At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in 
 |---|---|
 | alchemy | [Guide](.documentation/READ-alchemy.md) |
 | alchemy-orchestrate | [Guide](.documentation/READ-alchemy-orchestrate.md) |
+| fundamental-reasoning | [Guide](.documentation/READ-fundamental-reasoning.md) |
 | architecture-as-code | [Guide](.documentation/READ-architecture-as-code.md) |
 | architecture-guidelines | [Guide](.documentation/READ-architecture-guidelines.md) |
 | bring-down | [Guide](.documentation/READ-bring-down.md) |

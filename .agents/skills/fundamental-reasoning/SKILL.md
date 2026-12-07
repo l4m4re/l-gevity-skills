@@ -1,0 +1,69 @@
+---
+name: fundamental-reasoning
+description: >-
+  Build and revise causal explanations from a system's stated premises and
+  evidence. Use when a task needs a first-principles or cross-domain account
+  that integrates local results into a coherent model; not for routine
+  calculation or implementation planning alone.
+---
+
+# Fundamental Reasoning
+
+Use this skill when the task is to explain how or why a system works, especially
+when several individually valid results need to form one account. The deliverable
+is a useful explanation, not a required report format.
+
+## Reason from the target
+
+Keep the original question visible as local work proceeds. Before extending a
+tractable subproblem, ask what it constrains about the target and what result
+would change the explanation. Stop or redirect work that only improves a proxy,
+comparator, or numerical implementation without discriminating among plausible
+accounts.
+
+Separate the direction of explanation:
+
+- **Premises** are the declared starting conditions. Treat them as provisional:
+  identify what supports them and what observation could challenge or revise
+  them.
+- **Observations** are what sources, measurements, or behavior show.
+- **Derived consequences** follow from stated premises and a valid chain of
+  reasoning.
+- **Effective descriptions** summarize behavior within a known domain; they may
+  work without identifying the underlying mechanism.
+- **Comparators** are external or conventional models used to test a limited
+  consequence. Keep their assumptions attached and do not silently make them
+  premises of the target explanation.
+
+Work from premises toward consequences and observable differences. Prefer the
+fewest added entities or mechanisms that explain the evidence, but do not protect
+a favored premise from counterevidence. Look for causal structure, geometry,
+flows, boundaries, invariants, and system interactions; use diagrams, analogies,
+or cross-domain mechanisms to reveal candidate explanations, then test whether
+the transferred mechanism actually fits. Compare alternatives where they predict
+different observations. Preserve negative results and unresolved bridges.
+
+Mathematical consistency, dimensional agreement, geometric resemblance, and a
+successful simulation can support a consequence without establishing a physical
+or causal mechanism. Establish that the model answers the target question before
+refining its numerical implementation. Revisit the whole explanation when a new
+result changes its foundations or explanatory reach.
+
+## Example applications
+
+- In a physical theory, matching a measured dimension or value with a geometric
+  factor does not establish that the factor is the carrier or mechanism. Derive
+  the observable from a common structure and identify a measurement that can
+  distinguish that account from a conventional comparator.
+- In a service incident, a retry policy may correlate with recovery while
+  backpressure or exhausted downstream capacity explains the same symptoms.
+  Model the request flow and compare a discriminating observation before tuning
+  retry counts or treating a successful replay as a root-cause explanation.
+
+## Useful result
+
+Explain the target through a coherent causal or structural model, with the
+evidence and premises it depends on, the alternatives or contradictions that
+remain, and the next observation or derivation that would most change confidence.
+Fit that explanation to the user's requested form; do not create a mandatory
+reasoning ledger.

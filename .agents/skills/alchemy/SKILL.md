@@ -29,11 +29,13 @@ Start from the user's goal and current project context. Ground requirements when
 
 A routine task does not need a decision trail. For substantial design work, give the key decision, its reason, the relevant evidence, and the next action. Audits start by observing the current structure before proposing changes. Use Y after a change has a stable measured baseline, or measure the baseline first for a running system.
 
-Companion skills are selected independently when their stated triggers match. Skipping a core route does not suppress a relevant companion.
+Companion skills are selected independently when their stated triggers match. Use `fundamental-reasoning` when a task needs a causal explanation or integrated model from declared premises across several lines of evidence; it complements requirements grounding and structural design rather than replacing them. Skipping a core route does not suppress a relevant companion.
 
 ## Long-running goals
 
-Use an existing tracked .alchemy/missions/<id>.md when it materially helps continuity. Keep the durable objective, constraints, current findings, open questions, and useful next action there. Update it when steering or new evidence changes those facts. Do not duplicate every execution step, create an event ledger, or preserve obsolete instructions as current authority; Git history records earlier versions.
+Use an existing tracked .alchemy/missions/<id>.md when it materially helps continuity. Keep the durable objective, constraints, current integrated understanding, open questions, and useful next action there. As findings are integrated, revise the canonical knowledge owner to reflect the best current explanation, retaining evidence, assumptions, negative results, provenance, and unresolved questions. Do this during ordinary integration, not as an end-of-mission cleanup. Keep execution chronology in Git history or concise run notes only when needed to reproduce work; do not let a cumulative synthesis become an append-only journal. Update the mission when steering or new evidence changes its current definition. Do not duplicate every execution step, create an event ledger, or preserve obsolete instructions as current authority.
+
+For a long-running goal seeking a causal explanation, use `fundamental-reasoning` to keep local results aligned with the target and revisit the integrated model when evidence changes its foundations or reach.
 
 Keep run notes, command output, or source snapshots only when they help someone reproduce or review work. A short goal needs no mission file or plan.
 
