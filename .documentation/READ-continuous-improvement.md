@@ -1,6 +1,6 @@
 # Continuous improvement: fix the cause of repeat mistakes
 
-This skill turns recurring failures and user feedback into better agent instructions or automated safeguards. Use it when the same correction keeps appearing, or when an existing skill leads to the wrong behavior.
+This skill turns recurring failures, successful patterns, and meaningful signals during sustained work into better agent instructions or capabilities. Use it when evidence suggests the current method, retrieval, verification, collaboration, or integration practice should change—not only after a user correction.
 
 ## Core concepts
 
@@ -16,15 +16,15 @@ Prefer prevention through types or schemas, then automatic checks, then guidance
 
 ```mermaid
 flowchart LR
-    M["Repeated mistake"] --> G["Find the rule gap"]
-    G --> F["Prevent or enforce"] --> V["Replay original case"]
+    M["Meaningful method signal"] --> G["Find the method or capability gap"]
+    G --> F["Improve its existing owner"] --> V["Check the intended effect"]
 ```
 
 ## Apply it
 
-1. Capture the concrete failure and identify the instruction or system behavior that allowed it. Check whether it is a recurring pattern rather than a one-off slip.
-2. Make the smallest durable correction. Tighten or replace existing guidance before adding more. Put reusable agent behavior in the owning skill.
-3. Replay the original case and check that the correction prevents it without blocking valid work. Tell affected users what changed.
+1. Capture the concrete failure or successful approach and identify which method or system behavior explains it. Check whether it is transferable rather than a one-off.
+2. Check whether friction reflects an undiscovered existing capability or a real limitation. Place lessons with their canonical knowledge, project guidance, generic skill, or technical owner.
+3. Make the smallest durable correction. Tighten or replace existing guidance before adding more, and verify a method/tool improvement against the case that motivated it. Keep reflection proportional; no separate report or ledger is required.
 
 ## Project example
 
@@ -34,4 +34,4 @@ An agent repeatedly reads the clock inside invoice calculations despite a purity
 
 [Full skill](../.claude/skills/continuous-improvement/SKILL.md) · [Detailed diagram](continuous_improvement.svg)
 
-<!-- skill-revision: 196421159ee5 -->
+<!-- skill-revision: 113aa1ae2c66 -->

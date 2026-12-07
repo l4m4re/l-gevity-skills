@@ -1,16 +1,16 @@
 ---
 name: continuous-improvement
 description: >-
-    Protocol for updating skills based on user feedback and root-cause analysis
-    to prevent recurring mistakes. Use this skill when deciding HOW and WHEN to
-    evaluate or update other agent skills.
+    Reflective learning from corrections, evidence, and recurring method or tool
+    signals. Use this skill to decide whether and where existing agent guidance
+    or capabilities should improve.
 ---
 
 # Continuous Improvement Protocol (Meta-Learning)
 
-This protocol governs the agent's **meta-learning process** (Kaizen). It ensures
-that SKILL files evolve organically, preventing recurring errors through
-systemic, root-cause adjustments, without growing bloated.
+This protocol governs the agent's **meta-learning process** (Kaizen). It uses
+meaningful successes and failures to improve the guidance or capabilities that
+shape future work, without accumulating rules or process.
 
 > **Core Directives**
 >
@@ -46,6 +46,11 @@ systemic, root-cause adjustments, without growing bloated.
   §1).
 - Triggered when the user asks to improve, optimize, prune, or audit the skill
   library itself.
+- During a sustained goal, triggered by a meaningful discovery, unexpected
+  result, repeated success or detour, drift from the target, stagnation,
+  regression, duplicated effort, or recurring retrieval, verification, or
+  computation friction. A long-running goal alone does not require a separate
+  reflection task.
 - **Out of scope:** This skill dictates the _triggers, analysis, and mindset_
   for updating SKILLs. It does NOT dictate the _formatting/layout_ of the SKILLs
   (follow your project's skill-authoring conventions) nor does it define the
@@ -105,10 +110,52 @@ Determine the underlying reason before writing a new rule. Ask:
   the file? Improve placement or wording before promoting it to a warning block.
 - **Technical Constraint**: Was the failure due to a misunderstood platform or
   framework behavior?
+- **Method fit**: Which reasoning, retrieval, experiment, collaboration, or
+  integration choices produced useful evidence, drift, or rework? What
+  mechanism explains the outcome, and when would the approach transfer?
+- **Capability gap**: Did an existing tool or source already solve the need but
+  remain undiscovered, or is a demonstrated limitation still forcing manual
+  work or leaving a verification gap?
 
-## 3. The Update Execution
+## 3. Learn and improve
 
-When generating the actual update to the relevant `SKILL.md` file:
+During long-running work, notice how the investigation method affects progress
+as well as what the subject matter teaches. Learn from successful approaches,
+surprises, stagnation, detours, regressions, and recurring friction. Reconsider
+the approach when evidence shows that a different method could materially
+improve explanation, reliability, access to knowledge, or efficiency. Keep this
+reflection proportionate and subordinate to productive work; do not schedule it
+or let it become an independent, endless goal.
+
+Place each durable lesson with its existing owner:
+
+- Domain findings belong in canonical project knowledge.
+- Project-specific method belongs in project guidance.
+- Transferable agent behavior belongs in its canonical generic skill, using
+  the consumer-to-library promotion path above.
+- Tools, dependencies, and environment behavior belong with their current
+  technical owner.
+
+Before adding a rule or tool, inspect existing capabilities, libraries, data
+sources, documentation, tests, and constraints. Distinguish a discoverability
+gap from a missing capability. Make an existing capability easier to find at
+its owner; when a concrete limitation remains, consider improving the existing
+tool, adopting an established capability, or building a small reusable one.
+Respect task authority, privacy, security, licensing, dependency, and
+installation constraints, and make any resulting capability discoverable to
+its users. If a dependency requires unavailable system privileges, prefer a
+reproducible project/user-space setup when suitable or identify the owner
+action; do not bypass the restriction.
+
+Treat a method or tool improvement as a hypothesis: identify the observable
+benefit and check it against the originating case or another suitable example.
+Revise or stop when it does not help. Keep execution and learning in the
+existing goal, knowledge owner, skill, or tool documentation; do not create a
+reflection report, ledger, schedule, gate, or orchestration layer.
+
+## 4. The Update Execution
+
+When a skill owns the improvement:
 
 - **Actionable Constraints**: Ensure new rules are testable, direct, scoped,
   and explicit about exceptions.
@@ -121,7 +168,11 @@ When generating the actual update to the relevant `SKILL.md` file:
   the same change, as the library's contribution rules require; extend its
   validation when a drift pattern can be detected mechanically.
 
-## 4. Verification & Notification
+For a tool or environment improvement, follow the existing technical owner's
+implementation, testing, dependency, and discoverability conventions. Changing
+a skill is not a substitute for fixing a demonstrated capability gap.
+
+## 5. Verification & Communication
 
 Ensure the learning "sticks":
 
@@ -130,25 +181,8 @@ Ensure the learning "sticks":
   less likely. Do not claim structural impossibility unless an enforced gate
   guarantees it; `gate-lifecycle` keeps that gate proven after it lands. For
   skill-library changes, run the library's validation. A changed decision rule
-  is a behavioral hypothesis: record the originating miss as a scenario that
-  fails before the change and passes after, and apply the new rule to the
-  change itself before calling it ready.
-- **Notify**: Conclude the improvement sequence with a concise summary back to
-  the user:
-    > _"Updated [Skill/Test] to prevent [issue] by mandating [new practice]."_
-
-## 5. Output Contract
-
-When applying this skill, emit:
-
-```
-Subject:        <skill / test / linter / schema / template>
-Trigger:        <correction | regression | new pattern | systemic failure | process break | skill optimization>
-Root cause:     <missing/ambiguous | conflict | ignored rule | technical constraint | ownership gap>
-Owner:          <skill/test/linter/schema/template that should own the fix>
-Automation:     <implemented | infeasible | deferred> - <reason>
-Decision:       <replace | add | delete | cross-reference | no change>
-Verification:   <checks performed, and the observed failure without the rule>
-Next action:    <edit made, check added, follow-up owner, or stop>
-Residual risk:  <what still depends on judgment or future enforcement>
-```
+  is a behavioral hypothesis: apply it to the originating scenario and check
+  whether the failure becomes less likely without blocking valid work.
+- **Communicate**: Summarize the change, its evidence, the verification, and any
+  remaining judgment in the form the task calls for. Do not emit a separate
+  reflection report by default.

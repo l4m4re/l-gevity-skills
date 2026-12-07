@@ -37,6 +37,8 @@ Use an existing tracked .alchemy/missions/<id>.md when it materially helps conti
 
 For a long-running goal seeking a causal explanation, use `fundamental-reasoning` to keep local results aligned with the target and revisit the integrated model when evidence changes its foundations or reach.
 
+During sustained work, use `continuous-improvement` when meaningful results or recurring friction call the effectiveness of the current reasoning, retrieval, experiments, collaboration, or integration into question. Update the existing method or technical owner when a concrete improvement is supported; keep productive work moving and do not create a separate reflection task by default.
+
 Keep run notes, command output, or source snapshots only when they help someone reproduce or review work. A short goal needs no mission file or plan.
 
 For an active mission, continuous steering is part of the execution cycle. After each meaningful step, work package, hand-off, or review—and before starting the next—check the primary workspace's `.alchemy/incoming/<mission-id>/` for unprocessed owner steers. Integrate mission-level changes into the mission's current objective, requirements, and constraints; update the remaining plan when needed. Make one final check before completion. Keep the mission document as the current definition, not a progress report or steer log. The orchestration skill defines how to preserve originals and processing provenance.
