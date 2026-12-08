@@ -64,6 +64,16 @@ the evidence; add complexity when demonstrated limitations require it. Prefer
 the fewest added mechanisms that explain the evidence, but do not protect a
 favored premise from counterevidence.
 
+When distinct but individually valid descriptions resist integration, check
+whether the original decomposition, approximation, or linearization removed a
+relationship needed to explain the whole system. Reconstruct the coupled
+system and identify what shared state, variable coefficients, transport,
+constraints, or boundaries the reduced descriptions omit before adding
+downstream mechanisms to reconnect them. Mathematical decomposition does not
+establish physical independence; a shared operator or identity does not by
+itself establish a physical coupling law. Derive either conclusion from the
+complete system and its evidence.
+
 Mathematical consistency, dimensional agreement, geometric resemblance, and a
 successful simulation can support a consequence without establishing a physical
 or causal mechanism. Establish that the model answers the target question before
