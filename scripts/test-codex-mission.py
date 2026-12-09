@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Exercise the disposable mission loop with a deterministic fake Codex CLI."""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / ".claude/skills/alchemy-orchestrate/scripts/codex_mission.py"
+)
+FAKE_CODEX = r'''#!/usr/bin/env python3
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+counter = Path(os.environ["FAKE_CODEX_COUNTER"])
+turn = int(counter.read_text() or "0") + 1 if counter.exists() else 1
+counter.write_text(str(turn))
+mode = os.environ["FAKE_CODEX_MODE"]
+mission = Path(os.environ["FAKE_MISSION_FILE"])
+if mode == "loop" and turn == 2:
+    mission.write_text("# Demo\nStatus: Complete\n", encoding="utf-8")
+elif mode in {"pause", "escalation"}:
+    value = "Paused" if mode == "pause" else "Escalation required: owner input"
+    mission.write_text(f"# Demo\nStatus: {value}\n", encoding="utf-8")
+elif mode == "failure":
+    raise SystemExit(7)
+elif mode == "sleep":
+    time.sleep(0.5)
+print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 1, "output_tokens": 1}}))
+'''
+
+
+class DisposableMissionLoop(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.base = Path(self.temporary.name)
+        self.root = self.base / "workspace"
+        self.missions = self.root / ".alchemy/missions"
+        self.missions.mkdir(parents=True)
+        self.mission = self.missions / "demo.md"
+        self.mission.write_text("# Demo\nStatus: Active\n", encoding="utf-8")
+        self.home = self.base / "codex-home"
+        self.home.mkdir()
+        (self.home / "auth.json").write_text("{}", encoding="utf-8")
+        self.bin = self.base / "bin"
+        self.bin.mkdir()
+        fake = self.bin / "codex"
+        fake.write_text(FAKE_CODEX, encoding="utf-8")
+        fake.chmod(0o755)
+        self.counter = self.base / "turn-count"
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def run_loop(self, mode: str) -> subprocess.CompletedProcess[str]:
+        environment = dict(os.environ)
+        environment.update(
+            {
+                "CODEX_HOME": str(self.home),
+                "FAKE_CODEX_COUNTER": str(self.counter),
+                "FAKE_CODEX_MODE": mode,
+                "FAKE_MISSION_FILE": str(self.mission),
+                "PATH": f"{self.bin}{os.pathsep}{environment['PATH']}",
+            }
+        )
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "--root", str(self.root), "--mission-id", "demo"],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=environment,
+            timeout=30,
+        )
+
+    def turn_count(self) -> int:
+        return int(self.counter.read_text(encoding="utf-8")) if self.counter.exists() else 0
+
+    def test_active_mission_starts_fresh_turns_until_complete(self) -> None:
+        result = self.run_loop("loop")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.turn_count(), 2)
+        self.assertIn("Status: Complete", self.mission.read_text(encoding="utf-8"))
+
+    def test_paused_mission_stops_after_current_turn(self) -> None:
+        result = self.run_loop("pause")
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertEqual(self.turn_count(), 1)
+
+    def test_escalation_stops_after_current_turn(self) -> None:
+        result = self.run_loop("escalation")
+        self.assertEqual(result.returncode, 76, result.stderr)
+        self.assertEqual(self.turn_count(), 1)
+
+    def test_execution_failure_stops_without_another_turn(self) -> None:
+        result = self.run_loop("failure")
+        self.assertEqual(result.returncode, 7, result.stderr)
+        self.assertEqual(self.turn_count(), 1)
+
+    def test_existing_paused_fgc_status_prevents_start(self) -> None:
+        self.mission.write_text(
+            "# FGC\nStatus: **Paused during maintenance.** Do not resume.\n",
+            encoding="utf-8",
+        )
+        result = self.run_loop("loop")
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertEqual(self.turn_count(), 0)
+
+    def test_operator_pause_signal_waits_for_current_turn(self) -> None:
+        environment = dict(os.environ)
+        environment.update(
+            {
+                "CODEX_HOME": str(self.home),
+                "FAKE_CODEX_COUNTER": str(self.counter),
+                "FAKE_CODEX_MODE": "sleep",
+                "FAKE_MISSION_FILE": str(self.mission),
+                "PATH": f"{self.bin}{os.pathsep}{environment['PATH']}",
+            }
+        )
+        process = subprocess.Popen(
+            [sys.executable, str(SCRIPT), "--root", str(self.root), "--mission-id", "demo"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+            env=environment,
+        )
+        try:
+            for _ in range(100):
+                if self.counter.exists():
+                    break
+                if process.poll() is not None:
+                    self.fail("mission loop exited before its first turn")
+                time.sleep(0.02)
+            self.assertTrue(self.counter.exists(), "mission turn did not start")
+            process.send_signal(signal.SIGUSR1)
+            _stdout, stderr = process.communicate(timeout=10)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+        self.assertEqual(process.returncode, 75, stderr)
+        self.assertEqual(self.turn_count(), 1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -8,11 +8,14 @@ Install from a project root:
 python <skills>/alchemy-orchestrate/scripts/init_workspace.py --runtime claude-code|codex|all
 ```
 
-For a bounded, disposable Codex turn, see
-[`scripts/codex_disposable.py`](../scripts/codex_disposable.py). It keeps the
-mission in the project and removes the temporary CLI session after the turn.
-It does not replace the coordinator or the native Goal runtime for sustained
-work.
+For a bounded disposable Codex turn, see
+[`scripts/codex_disposable.py`](../scripts/codex_disposable.py). For explicit
+successive fresh turns, use
+[`scripts/codex_mission.py`](../scripts/codex_mission.py) with an existing
+mission document whose `Status:` is `Active`. It rechecks that mission document
+between turns and stops on pause, completion, escalation, or execution failure;
+the mission document remains the only durable status. Native Goal execution
+remains available as another runtime.
 
 The installer keeps existing files. When a target already contains different content, it writes a .l-gevity copy for review instead of overwriting it. It also creates an ignored .alchemy/runs directory for optional command evidence.
 
