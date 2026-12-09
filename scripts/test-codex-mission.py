@@ -109,14 +109,22 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertEqual(result.returncode, 7, result.stderr)
         self.assertEqual(self.turn_count(), 1)
 
-    def test_existing_paused_fgc_status_prevents_start(self) -> None:
+    def test_existing_paused_mission_status_prevents_start(self) -> None:
         self.mission.write_text(
-            "# FGC\nStatus: **Paused during maintenance.** Do not resume.\n",
+            "# Paused mission\nStatus: **Paused during maintenance.** Do not resume.\n",
             encoding="utf-8",
         )
         result = self.run_loop("loop")
         self.assertEqual(result.returncode, 75, result.stderr)
         self.assertEqual(self.turn_count(), 0)
+
+    def test_invalid_or_ambiguous_active_status_fails_closed(self) -> None:
+        for value in ("active", "Active (paused)", "Active or Paused", "Active-ish"):
+            with self.subTest(value=value):
+                self.mission.write_text(f"# Demo\nStatus: {value}\n", encoding="utf-8")
+                result = self.run_loop("loop")
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(self.turn_count(), 0)
 
     def test_operator_pause_signal_waits_for_current_turn(self) -> None:
         environment = dict(os.environ)

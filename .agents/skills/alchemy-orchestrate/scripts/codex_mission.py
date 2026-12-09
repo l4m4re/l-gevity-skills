@@ -26,14 +26,15 @@ def mission_status(path: Path) -> str:
     ]
     if len(matches) != 1:
         raise ValueError(f"expected exactly one Status line in {path}")
-    value = re.sub(r"[*_`]+", "", matches[0]).strip().lower()
-    if value.startswith("active"):
+    value = re.sub(r"[*_`]+", "", matches[0]).strip()
+    if value == "Active":
         return "active"
-    if value.startswith("paused") or value.startswith("pause"):
+    normalized = value.casefold()
+    if normalized.startswith("paused") or normalized.startswith("pause"):
         return "paused"
-    if value.startswith("complete") or value.startswith("completed"):
+    if normalized.startswith("complete") or normalized.startswith("completed"):
         return "complete"
-    if value.startswith("escalat") or value.startswith("blocked"):
+    if normalized.startswith("escalat") or normalized.startswith("blocked"):
         return "escalation"
     raise ValueError(f"unrecognized mission status {matches[0]!r} in {path}")
 
@@ -53,8 +54,7 @@ Keep the mission's single `Status:` line current: use `Active` while work
 remains, `Paused` when the owner has paused it, `Complete` when its objective is
 complete, and `Escalation required: <specific question>` when owner authority
 or input is needed. Stop work after setting a terminal status. Do not change
-the status of any other mission. In particular, keep the STPT FGC mission
-paused unless its owner explicitly restarts it."""
+the status of any other mission."""
 
 
 class StopRequest:
