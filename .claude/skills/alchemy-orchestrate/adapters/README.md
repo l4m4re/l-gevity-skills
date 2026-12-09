@@ -8,6 +8,12 @@ Install from a project root:
 python <skills>/alchemy-orchestrate/scripts/init_workspace.py --runtime claude-code|codex|all
 ```
 
+For a bounded, disposable Codex turn, see
+[`scripts/codex_disposable.py`](../scripts/codex_disposable.py). It keeps the
+mission in the project and removes the temporary CLI session after the turn.
+It does not replace the coordinator or the native Goal runtime for sustained
+work.
+
 The installer keeps existing files. When a target already contains different content, it writes a .l-gevity copy for review instead of overwriting it. It also creates an ignored .alchemy/runs directory for optional command evidence.
 
 Use --uninstall to remove only files that still match the installed version. Edited files and non-empty run directories remain.

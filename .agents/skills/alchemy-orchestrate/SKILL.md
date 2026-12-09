@@ -46,6 +46,7 @@ Do not introduce a watcher or background service for the inbox. The coordinator 
 ## Optional helpers
 
 - scripts/init_workspace.py installs Claude Code or Codex agent definitions without overwriting user files.
+- scripts/codex_disposable.py runs one non-interactive Codex CLI turn in an isolated temporary `CODEX_HOME`, streams JSONL events, reports turn usage, and removes local session and memory state when the turn ends. It links the existing auth and user config files, while project files and external services remain shared. It does not select mission work, change mission state, or decide when another turn starts. `SIGUSR1` requests a pause after the current turn; `SIGINT` or `SIGTERM` requests a stop after it. The helper requires POSIX signal/process-group behavior. Use the existing native Goal runtime for sustained work when reloading context costs more than it gains in isolation. Prefer this temporary persisted session when native subagents are needed: on Codex CLI `0.171.0-alpha.13.2`, `codex exec --ephemeral` could not load the rollout required to start a subagent. Recheck that compatibility after CLI upgrades.
 - scripts/worktree_lifecycle.py manages a worktree when isolation is useful.
 - scripts/record_evidence.py runs commands and saves their output when another contributor can reuse the result.
 
