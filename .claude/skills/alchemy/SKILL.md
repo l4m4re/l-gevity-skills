@@ -35,6 +35,14 @@ Companion skills are selected independently when their stated triggers match. Us
 
 Use an existing tracked .alchemy/missions/<id>.md when it materially helps continuity. Keep the durable objective, constraints, completion conditions, current integrated understanding, open questions, and useful next action there. Keep the native Goal objective faithful to the user's defining outcome. As findings are integrated, revise the canonical knowledge owner to reflect the best current explanation, retaining evidence, assumptions, negative results, provenance, and unresolved questions. Do this during ordinary integration, not as an end-of-mission cleanup. Keep execution chronology in Git history or concise run notes only when needed to reproduce work; do not let a cumulative synthesis become an append-only journal. Update the mission when steering or new evidence changes its current definition. Do not duplicate every execution step, create an event ledger, or preserve obsolete instructions as current authority.
 
+For disposable or otherwise resumable execution, inspect the actual runner
+and bootstrap before assuming a native Goal or prior conversation will be
+available in the next context. Keep the tracked mission and any linked
+handoff discoverable there, with a concrete next action. Receipt of a steer,
+durable dispatch, and practical completion are distinct lifecycle outcomes;
+the existing mission should remain the durable status owner when it can
+support them.
+
 When a dependency, source, or subquestion is unavailable, determine what part of the objective actually depends on it. Defer that part and continue other useful, authorized work. Escalate the whole goal only when an unresolved owner decision or real restriction leaves no useful permitted path toward its objective; name the blocked decision and the work it affects. A missing source or failed route alone is not a whole-goal blocker.
 
 At meaningful checkpoints and before declaring a broad or multi-part goal complete, compare the integrated work with the mission's full scope and completion conditions. A locally validated result is evidence toward the goal, not proof that the overall objective is complete.

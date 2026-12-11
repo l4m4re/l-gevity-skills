@@ -35,6 +35,17 @@ Commit coherent progress to preserve recovery and history. The lead may push an 
 
 ## Continuous mission steering
 
+At startup, identify how this context was launched before assuming that a
+native Goal or its prior conversation has resumed. A disposable turn may have
+only the files and instructions supplied by its runner. When that runtime
+cannot reliably restore the Goal, make the next turn discover its work from
+the actual bootstrap: keep a tracked mission pointer and any necessary linked
+brief current, and verify that the dispatched turn can find and act on them.
+Treat receipt or archival of steering, durable dispatch to a later context,
+and practical completion as separate outcomes. Do not add a second status
+registry when the existing mission can carry current intent and the next
+useful action.
+
 The shared owner-steer inbox is `.alchemy/incoming/<mission-id>/` in the primary workspace. Read it from that workspace even when an agent is working in a secondary worktree. Keep one original file per steer under the intended mission ID; leave a steer in the inbox and ask for routing if its mission is missing or ambiguous.
 
 The inbox may contain tracked owner steers delivered by Git as well as local inputs. At ordinary integration/commit/push boundaries (and before completion), fetch and safely integrate the configured upstream for the primary mission branch, then check its inbox before proceeding. A fetch alone does not populate the working tree. Preserve uncommitted and committed work, do not switch or mutate another active worktree, and resolve or report conflicts rather than resetting, force-pushing, or discarding changes. If a push is rejected because the upstream advanced, synchronize and check again before retrying. In a secondary worktree, coordinate upstream integration with the primary workspace owner; do not assume the secondary branch carries the mission inbox. No background inbox polling loop is needed.
