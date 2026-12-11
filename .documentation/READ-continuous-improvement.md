@@ -22,7 +22,7 @@ flowchart LR
 
 ## Apply it
 
-1. Capture the concrete failure or successful approach and identify which method or system behavior explains it. Check whether it is transferable rather than a one-off.
+1. Capture the concrete failure or successful approach and identify which method or system behavior explains it. For recurring patterns or an assessment of an earlier improvement, consult relevant logs, Git history, prior decisions, and accumulated knowledge; check whether the prior change addressed the cause and whether later behavior improved. Keep retrieval proportionate. Check whether the lesson is transferable rather than a one-off.
 2. Check whether friction reflects an undiscovered existing capability or a real limitation. Place lessons with their canonical knowledge, project guidance, generic skill, or technical owner.
 3. Make the smallest durable correction. Tighten or replace existing guidance before adding more, and verify a method/tool improvement against the case that motivated it. Keep reflection proportional; no separate report or ledger is required.
 

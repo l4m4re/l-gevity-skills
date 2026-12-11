@@ -127,6 +127,13 @@ improve explanation, reliability, access to knowledge, or efficiency. Keep this
 reflection proportionate and subordinate to productive work; do not schedule it
 or let it become an independent, endless goal.
 
+When investigating a recurring problem, a successful pattern, or whether an
+earlier improvement worked, selectively consult relevant execution logs, Git
+history, prior decisions, and accumulated knowledge. Check whether the prior
+intervention addressed the cause and whether later behavior improved; revise
+earlier conclusions when new evidence warrants it. Keep historical retrieval
+proportionate to its expected value.
+
 Place each durable lesson with its existing owner:
 
 - Domain findings belong in canonical project knowledge.
