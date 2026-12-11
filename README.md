@@ -41,6 +41,7 @@ At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in 
 | fundamental-reasoning | [Guide](.documentation/READ-fundamental-reasoning.md) |
 | dream | [Skill](.agents/skills/dream/SKILL.md) |
 | experimental-research | [Skill](.agents/skills/experimental-research/SKILL.md) |
+| development-environment-management | [Skill](.agents/skills/development-environment-management/SKILL.md) |
 | architecture-as-code | [Guide](.documentation/READ-architecture-as-code.md) |
 | architecture-guidelines | [Guide](.documentation/READ-architecture-guidelines.md) |
 | bring-down | [Guide](.documentation/READ-bring-down.md) |
