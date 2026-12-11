@@ -8,8 +8,11 @@ description: >-
     boundaries, applying SOLID, deciding whether a control may rely on the layer
     beneath it, designing an integration edge between applications or services,
     or reviewing architectural properties (purity, idempotency, naming,
-    fail-fast). SKIP for bug fixes within an existing subsystem, content/copy edits, CSS-only
-    changes, dependency bumps, and trivial renames. Emits an `Enforcement`
+    fail-fast). SKIP for isolated bug fixes within an existing subsystem,
+    content/copy edits, CSS-only changes, dependency bumps, and trivial renames.
+    A recurring defect class or a local guard/correction compensating for a
+    representation that permits invalid states is a structural-review trigger,
+    even when the code stays within one subsystem. Emits an `Enforcement`
     handoff to `architecture-as-code` when a design decision yields an
     enforceable dependency constraint.
 ---
@@ -44,6 +47,15 @@ description: >-
   by another layer? Issue authors prescribe solutions; the gate asks whether the
   prescription matches a problem we have. A prescribed plan exceeding 3 steps or
   introducing a novel abstraction is the strongest trigger for this check.
+- **Make invariants structural**: When evidence shows that a representation,
+  interface, or operator repeatedly permits an invalid state, first ask whether
+  a better construction can make that state unreachable or make the required
+  relationship hold by construction. Treat a local check or compensating fix
+  as a mitigation when it does not remove that cause; retain it when it protects
+  an independent boundary or uncertainty. Keep regression checks as separate
+  evidence that the structural change preserves required behavior. For a
+  coupled causal explanation, use `fundamental-reasoning` to test whether the
+  current decomposition omits a relationship needed by the whole system.
 
 ## 2. Consistency & Coupling
 
