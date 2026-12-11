@@ -31,7 +31,7 @@ Treat temporary worktrees, checkouts, execution homes, staging files, generated 
 
 Keep project data relative to the primary workspace wherever practical. Use `.local/<mission-id>/` for persistent private data and `.staging/<mission-id>/` for recoverable intermediate results; keep both outside disposable task worktrees when they must survive cleanup. Keep `/tmp` for immediately disposable files. Writes to `$HOME` are for global tool configuration, authentication, and required infrastructure. Before removing an Alchemy-created worktree, integrate its changes and preserve required results in the primary workspace. Clean obsolete worktrees instead of relocating them. Use `worktree_lifecycle.py` only for worktrees it can verify as owned, clean, and integrated.
 
-Commit coherent progress to preserve recovery and history. Push to the active branch as part of the task when authorized. Never force-push or discard another contributor's work to make a workflow pass.
+Commit coherent progress to preserve recovery and history. The lead may push an integrated result to the named branch when the user or a tracked mission explicitly authorizes that publication; do not ask for the same authorization again. Keep that grant scoped to the named branch. Opening a pull request, merging, deploying, or taking another outward action needs its own authorization. Never force-push or discard another contributor's work to make a workflow pass.
 
 ## Continuous mission steering
 
