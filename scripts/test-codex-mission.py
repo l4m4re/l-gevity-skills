@@ -67,7 +67,7 @@ class DisposableMissionLoop(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
-    def run_loop(self, mode: str) -> subprocess.CompletedProcess[str]:
+    def run_loop(self, mode: str, *, extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
         environment = dict(os.environ)
         environment.update(
             {
@@ -78,6 +78,8 @@ class DisposableMissionLoop(unittest.TestCase):
                 "PATH": f"{self.bin}{os.pathsep}{environment['PATH']}",
             }
         )
+        if extra_env:
+            environment.update(extra_env)
         return subprocess.run(
             [sys.executable, str(SCRIPT), "--root", str(self.root), "--mission-id", "demo"],
             check=False,
@@ -145,6 +147,16 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertTrue(any(row.get("stream") == "stdout" and "turn.completed" in row.get("text", "") for row in records))
         self.assertTrue(any(row.get("stream") == "stderr" and "fake stderr output" in row.get("text", "") for row in records))
         self.assertTrue(any(row.get("event") == "mission_loop_finished" and row.get("status") == "paused" for row in records))
+
+    def test_retention_counts_but_preserves_unmanaged_log_files(self) -> None:
+        log_root = self.root / ".alchemy/logs/demo"
+        log_root.mkdir(parents=True)
+        legacy = log_root / "legacy.log"
+        legacy.write_text("existing private log\n", encoding="utf-8")
+        result = self.run_loop("pause", extra_env={"ALCHEMY_LOG_RETENTION_BYTES": "1"})
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertTrue(legacy.is_file())
+        self.assertIn(f"including {legacy.stat().st_size} unowned bytes", result.stderr)
 
     def test_operator_pause_signal_waits_for_current_turn(self) -> None:
         environment = dict(os.environ)

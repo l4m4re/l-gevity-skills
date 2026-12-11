@@ -154,7 +154,8 @@ class MissionLog:
             with os.fdopen(descriptor, "a+b") as lock:
                 fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
                 candidates: list[tuple[float, Path, Path | None, int]] = []
-                total = 0
+                managed_paths: set[Path] = set()
+                managed_total = 0
                 for marker in self.logs_root.rglob(".alchemy-codex-run.json"):
                     run_dir = marker.parent
                     active = False
@@ -167,7 +168,8 @@ class MissionLog:
                                 active = True
                         files = [path for path in run_dir.iterdir() if LOG_SEGMENT_PATTERN.fullmatch(path.name)]
                         run_size = sum(path.stat().st_size for path in files)
-                        total += run_size
+                        managed_total += run_size
+                        managed_paths.update(files)
                         if active:
                             # The writer holds its run lock; only compressed segments
                             # are closed and immutable while that lock is held.
@@ -179,8 +181,19 @@ class MissionLog:
                             candidates.append((min(path.stat().st_mtime for path in files), run_dir, None, run_size))
                     except OSError:
                         continue
+                unmanaged_total = 0
+                for path in self.logs_root.rglob("*"):
+                    if not path.is_file() or path in managed_paths or path.name in {
+                        ".active.lock", ".alchemy-codex-run.json", ".retention.lock"
+                    }:
+                        continue
+                    try:
+                        unmanaged_total += path.stat().st_size
+                    except OSError:
+                        continue
+                retained_total = managed_total + unmanaged_total
                 for _, run_dir, closed_segment, size in sorted(candidates):
-                    if total <= self.retention_bytes:
+                    if retained_total <= self.retention_bytes:
                         break
                     try:
                         if closed_segment is not None:
@@ -195,11 +208,14 @@ class MissionLog:
                                 except BlockingIOError:
                                     continue
                                 shutil.rmtree(run_dir)
-                        total -= size
+                        retained_total -= size
                     except OSError as exc:
                         self._warn(exc)
-                if total > self.retention_bytes:
-                    self._warn(OSError(f"retention limit is {self.retention_bytes} bytes; active or unowned data prevents pruning ({total} bytes retained)"))
+                if retained_total > self.retention_bytes:
+                    self._warn(OSError(
+                        f"retention limit is {self.retention_bytes} bytes; active or unowned data prevents pruning "
+                        f"({retained_total} bytes retained, including {unmanaged_total} unowned bytes)"
+                    ))
         except OSError as exc:
             self._warn(exc)
 
