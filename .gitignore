@@ -3,3 +3,6 @@ __pycache__/
 /.worktree/
 /.local/
 /.staging/
+
+# Local execution transcripts may contain prompts, source excerpts, and tool output.
+.alchemy/logs/

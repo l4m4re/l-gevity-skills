@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import signal
@@ -40,6 +41,7 @@ elif mode == "failure":
 elif mode == "sleep":
     time.sleep(0.5)
 print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 1, "output_tokens": 1}}))
+print("fake stderr output", file=sys.stderr, flush=True)
 '''
 
 
@@ -125,6 +127,24 @@ class DisposableMissionLoop(unittest.TestCase):
                 result = self.run_loop("loop")
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertEqual(self.turn_count(), 0)
+
+    def test_logs_each_stream_and_finish_event_in_private_run(self) -> None:
+        result = self.run_loop("pause")
+        self.assertEqual(result.returncode, 75, result.stderr)
+        self.assertIn("fake stderr output", result.stderr)
+        runs = list((self.root / ".alchemy/logs/demo").glob("codex-mission-*"))
+        self.assertEqual(len(runs), 1)
+        run = runs[0]
+        self.assertEqual(run.stat().st_mode & 0o777, 0o700)
+        segments = list(run.glob("segment-*.log*"))
+        self.assertEqual(len(segments), 1)
+        self.assertTrue(segments[0].name.endswith(".log.gz"))
+        self.assertEqual(segments[0].stat().st_mode & 0o777, 0o600)
+        with gzip.open(segments[0], "rt", encoding="utf-8") as source:
+            records = [json.loads(line) for line in source]
+        self.assertTrue(any(row.get("stream") == "stdout" and "turn.completed" in row.get("text", "") for row in records))
+        self.assertTrue(any(row.get("stream") == "stderr" and "fake stderr output" in row.get("text", "") for row in records))
+        self.assertTrue(any(row.get("event") == "mission_loop_finished" and row.get("status") == "paused" for row in records))
 
     def test_operator_pause_signal_waits_for_current_turn(self) -> None:
         environment = dict(os.environ)

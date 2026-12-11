@@ -15,3 +15,6 @@ Treat temporary checkouts, worktrees, execution homes, staging files, generated 
 For every active mission, the coordinator checks `.alchemy/incoming/<mission-id>/` in the primary workspace after each meaningful step or review and before the next. At normal Git integration and push boundaries, safely integrate the configured upstream before checking for remote owner steers. Repository-safe steers can be tracked; commit their removal with any persistent mission change after local preservation. Confidential local inputs must not be staged. Keep the mission document as the current mission definition. Preserve original steers under `.local/steering/<mission-id>/originals/` and their processing records under `.local/steering/<mission-id>/processed/`.
 
 [Full skill](../.claude/skills/alchemy-orchestrate/SKILL.md)
+
+
+The optional Codex mission runner records each invocation under `.alchemy/logs/<mission-id>/`. It shows output live, stores stdout, stderr, and lifecycle events in unique JSONL segments, compresses closed segments, and expires the oldest closed material at the workspace limit. Defaults are 50 MiB per segment and 1 GiB total; `ALCHEMY_LOG_SEGMENT_BYTES` and `ALCHEMY_LOG_RETENTION_BYTES` change them. Keep `.alchemy/logs/` ignored because logs can contain sensitive prompts and tool output.
