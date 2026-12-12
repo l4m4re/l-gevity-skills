@@ -48,6 +48,7 @@ At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in 
 | ci-cd-reliability-architecture | [Guide](.documentation/READ-ci-cd-reliability-architecture.md) |
 | concurrency-control | [Guide](.documentation/READ-concurrency-control.md) |
 | continuous-improvement | [Guide](.documentation/READ-continuous-improvement.md) |
+| knowledge-intake | [Skill](.agents/skills/knowledge-intake/SKILL.md) |
 | defect-shift-left | [Guide](.documentation/READ-defect-shift-left.md) |
 | dependency-lifecycle | [Guide](.documentation/READ-dependency-lifecycle.md) |
 | evolutionary-database-design | [Guide](.documentation/READ-evolutionary-database-design.md) |
