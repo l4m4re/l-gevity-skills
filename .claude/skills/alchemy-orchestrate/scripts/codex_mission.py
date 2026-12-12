@@ -261,12 +261,12 @@ def mission_status(path: Path) -> str:
     raise ValueError(f"unrecognized mission status {matches[0]!r} in {path}")
 
 
-def previous_session(root: Path, mission_id: str) -> tuple[str | None, Path | None]:
-    """Return the last logged role and its retained run directory, if any."""
+def previous_session(root: Path, mission_id: str) -> tuple[str | None, int | None, Path | None]:
+    """Return the last completed role, turn, and retained run directory, if any."""
     mission_root = root / ".alchemy" / "logs" / mission_id
-    latest: tuple[float, str, Path] | None = None
+    latest: tuple[float, str, int, Path] | None = None
     if not mission_root.is_dir():
-        return None, None
+        return None, None, None
     for path in mission_root.rglob("segment-*.log*"):
         if not LOG_SEGMENT_PATTERN.fullmatch(path.name):
             continue
@@ -280,11 +280,17 @@ def previous_session(root: Path, mission_id: str) -> tuple[str | None, Path | No
                     except (json.JSONDecodeError, TypeError):
                         continue
                     role = record.get("role") if record.get("event") == "role_completed" else None
-                    if role in COGNITIVE_ROLES and (latest is None or timestamp >= latest[0]):
-                        latest = (timestamp, role, path.parent)
+                    turn = record.get("turn")
+                    if role in COGNITIVE_ROLES and isinstance(turn, int):
+                        try:
+                            event_time = dt.datetime.fromisoformat(record["time"]).timestamp()
+                        except (KeyError, TypeError, ValueError):
+                            event_time = timestamp
+                        if latest is None or event_time >= latest[0]:
+                            latest = (event_time, role, turn, path.parent)
         except OSError:
             continue
-    return (latest[1], latest[2]) if latest else (None, None)
+    return (latest[1], latest[2], latest[3]) if latest else (None, None, None)
 
 
 def next_role(previous: str | None) -> str:
@@ -293,11 +299,19 @@ def next_role(previous: str | None) -> str:
     return "researcher"
 
 
-def turn_prompt(mission_id: str, role: str, prior_session: Path | None) -> str:
+def turn_prompt(
+    mission_id: str,
+    role: str,
+    prior_role: str | None,
+    prior_turn: int | None,
+    prior_session: Path | None,
+) -> str:
     previous = (
-        f"The immediately preceding retained session is in `{prior_session}`. Read its "
-        "segment files (newest first if there are several) when useful; they may be rotated or compressed.\n\n"
-        if prior_session is not None and role in {"reviewer", "meditator"}
+        f"The immediately preceding completed session was turn {prior_turn} ({prior_role}) "
+        f"in `{prior_session}`. Read its segment files in numeric order; they may be rotated "
+        "or compressed. Locate that turn's `role_dispatched` and `role_completed` events and "
+        "inspect the stdout/stderr records between those boundaries.\n\n"
+        if prior_session is not None and prior_turn is not None and role in {"reviewer", "meditator"}
         else ""
     )
     return f"""Continue Alchemy mission `{mission_id}` in this fresh Codex context.
@@ -348,7 +362,7 @@ def main() -> int:
         parser.error("this optional helper requires POSIX process and signal behavior")
 
     request = StopRequest()
-    previous_role, prior_session = previous_session(root, args.mission_id)
+    previous_role, prior_turn, prior_session = previous_session(root, args.mission_id)
     role = args.role if args.role != "auto" else next_role(previous_role)
     mission_log: MissionLog | None = None
     try:
@@ -391,7 +405,7 @@ def main() -> int:
         command = [sys.executable, str(runner), "--root", str(root)]
         for feature in args.enable:
             command.extend(("--enable", feature))
-        command.extend(("--", turn_prompt(args.mission_id, role, prior_session)))
+        command.extend(("--", turn_prompt(args.mission_id, role, previous_role, prior_turn, prior_session)))
         turns += 1
         turn_event = {"event": "alchemy_mission_turn_started", "mission": args.mission_id, "turn": turns}
         print(json.dumps(turn_event), file=sys.stderr, flush=True)
@@ -425,6 +439,7 @@ def main() -> int:
             return finish("failed", child_code, turns, log=mission_log)
         if mission_log is not None:
             mission_log.event("role_completed", mission=args.mission_id, turn=turns, role=role)
+        previous_role, prior_turn = role, turns
         prior_session = mission_log.run_dir if mission_log is not None else prior_session
         role = next_role(role)
 

@@ -109,8 +109,9 @@ class DisposableMissionLoop(unittest.TestCase):
         prompts = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")
         self.assertIn("cognitive role for this turn is **researcher**", prompts[0])
         self.assertIn("cognitive role for this turn is **meditator**", prompts[1])
-        self.assertIn("immediately preceding retained session is in `", prompts[1])
-        self.assertIn("segment files (newest first if there are several)", prompts[1])
+        self.assertIn("immediately preceding completed session was turn 1 (researcher)", prompts[1])
+        self.assertIn("segment files in numeric order", prompts[1])
+        self.assertIn("role_dispatched` and `role_completed` events", prompts[1])
 
     def test_explicit_reviewer_checkpoint_returns_to_researcher(self) -> None:
         first = self.run_loop("pause", extra_env={"ALCHEMY_LOG_SEGMENT_BYTES": "1"})
@@ -120,7 +121,7 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertEqual(second.returncode, 75, second.stderr)
         self.assertIn("cognitive role for this turn is **reviewer**", self.prompts.read_text(encoding="utf-8"))
         prompts = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")
-        self.assertIn("immediately preceding retained session is in `", prompts[1])
+        self.assertIn("immediately preceding completed session was turn 1 (researcher)", prompts[1])
         self.mission.write_text("# Demo\nStatus: Active\n", encoding="utf-8")
         third = self.run_loop("pause")
         self.assertEqual(third.returncode, 75, third.stderr)
