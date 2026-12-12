@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import os
 import signal
@@ -188,6 +189,10 @@ class DisposableMissionLoop(unittest.TestCase):
             records = [json.loads(line) for line in source]
         self.assertTrue(any(row.get("stream") == "stdout" and "turn.completed" in row.get("text", "") for row in records))
         self.assertTrue(any(row.get("stream") == "stderr" and "fake stderr output" in row.get("text", "") for row in records))
+        dispatch = next(row for row in records if row.get("event") == "role_dispatched")
+        prompt = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")[0]
+        self.assertEqual(dispatch.get("prompt_sha256"), hashlib.sha256(prompt.encode("utf-8")).hexdigest())
+        self.assertNotIn("prompt_text", dispatch)
         self.assertTrue(any(row.get("event") == "mission_loop_finished" and row.get("status") == "paused" for row in records))
 
     def test_retention_counts_but_preserves_unmanaged_log_files(self) -> None:

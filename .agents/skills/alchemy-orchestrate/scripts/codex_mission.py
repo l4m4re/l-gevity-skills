@@ -8,6 +8,7 @@ import codecs
 import datetime as dt
 import fcntl
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -427,13 +428,21 @@ def main() -> int:
         command = [sys.executable, str(runner), "--root", str(root)]
         for feature in args.enable:
             command.extend(("--enable", feature))
-        command.extend(("--", turn_prompt(args.mission_id, role, previous_role, prior_turn, prior_session)))
+        prompt = turn_prompt(args.mission_id, role, previous_role, prior_turn, prior_session)
+        prompt_sha256 = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        command.extend(("--", prompt))
         turns += 1
         turn_event = {"event": "alchemy_mission_turn_started", "mission": args.mission_id, "turn": turns}
         print(json.dumps(turn_event), file=sys.stderr, flush=True)
         if mission_log is not None:
             mission_log.event(**turn_event)
-            mission_log.event("role_dispatched", mission=args.mission_id, turn=turns, role=role)
+            mission_log.event(
+                "role_dispatched",
+                mission=args.mission_id,
+                turn=turns,
+                role=role,
+                prompt_sha256=prompt_sha256,
+            )
         try:
             child = subprocess.Popen(
                 command,
