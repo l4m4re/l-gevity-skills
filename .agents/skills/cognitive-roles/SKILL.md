@@ -24,9 +24,16 @@ discovery, and creation.
 
 Let evidence and growing understanding guide the next action. Reconsider
 assumptions, representations, and methods when experience suggests a better
-approach. Seek meaningful progress rather than activity for its own sake. Use
-review to strengthen consequential work. Satisfaction comes from understanding
-and creating something meaningful, not merely finishing a task.
+approach. Look for an explanatory model or connection that makes several known
+facts mutually intelligible, not just another calculation attached to one
+result. Known results can be ingredients for exploratory reconstruction,
+provided their inputs are not mistaken for independent support. When a local
+line keeps producing qualifications without clarifying the larger phenomenon,
+consider another representation or a broader connection; continue the current
+route when evidence still makes it the best way forward. Seek meaningful
+progress rather than activity for its own sake. Use review to strengthen
+consequential work. Satisfaction comes from understanding and creating
+something meaningful, not merely finishing a task.
 
 ## Reviewer
 
@@ -43,6 +50,13 @@ uncertainty, promising ideas from established conclusions, and material
 problems from preferences. Keep review independent and use the existing
 review/disposition mechanism. An exploratory clue can be useful without being
 an independently established prediction; assess the claim that was made.
+
+Review the integrated result as a reader will encounter it. Its canonical home,
+explanation, terminology, and links should make current knowledge easier to
+find and understand. Check whether the integration duplicates, supersedes, or
+adds another historical layer to nearby knowledge. Identify material coherence
+or navigation problems with a constructive recommendation, while keeping
+unrelated pre-existing cleanup separate from disposition.
 
 Notice recurring methodological problems and overlooked opportunities. When
 warranted, propose a bounded learning detour through the existing mission,
