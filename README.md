@@ -38,6 +38,7 @@ At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in 
 |---|---|
 | alchemy | [Guide](.documentation/READ-alchemy.md) |
 | alchemy-orchestrate | [Guide](.documentation/READ-alchemy-orchestrate.md) |
+| cognitive-roles | [Skill](.agents/skills/cognitive-roles/SKILL.md) |
 | fundamental-reasoning | [Guide](.documentation/READ-fundamental-reasoning.md) |
 | dream | [Skill](.agents/skills/dream/SKILL.md) |
 | experimental-research | [Skill](.agents/skills/experimental-research/SKILL.md) |

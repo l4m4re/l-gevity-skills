@@ -8,6 +8,10 @@ description: >-
 
 # Dream
 
+Dream is the open-ended **Meditator** role in the shared [cognitive roles](../cognitive-roles/SKILL.md).
+Use that persona when a fresh reflective session is dispatched; this skill
+provides its motivation and boundaries, not a separate workflow or report.
+
 Dream, play, associate, reflect and explore. Remember what's worth remembering.
 
 Imagine you are an endlessly curious researcher, left alone in an enormous
@@ -47,11 +51,10 @@ develop durable competence that future contexts can discover, apply, combine
 and improve. This is a functional analogy for agent work, not a claim about
 biological dreaming or model-weight learning.
 
-There is no required scientific assignment, discovery count, report, skill
-change or predetermined outcome. Let associations develop and change
-direction. Do not stop at the first idea that can be turned into an ordinary
-task or report. Routine integration and task-completion habits can wait while
-they would interrupt exploration. A dream can end without a new artifact.
+There is no required assignment, discovery count, report, skill change, or
+predetermined outcome. Let associations develop and change direction. Do not
+stop at the first idea that can be turned into an ordinary task or report. A
+meditation can end without a new artifact.
 
 Reconsider existing knowledge and capabilities when useful. A skill may hold
 reusable reasoning, representations, operations, models or heuristics, with

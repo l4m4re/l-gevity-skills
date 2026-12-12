@@ -126,9 +126,11 @@ During long-running work, notice how the investigation method affects progress
 as well as what the subject matter teaches. Learn from successful approaches,
 surprises, stagnation, detours, regressions, and recurring friction. Reconsider
 the approach when evidence shows that a different method could materially
-improve explanation, reliability, access to knowledge, or efficiency. Keep this
-reflection proportionate and subordinate to productive work; do not schedule it
-or let it become an independent, endless goal.
+improve explanation, reliability, access to knowledge, or efficiency. This
+protocol governs evidence-based changes to guidance and capabilities; it is
+not the open-ended meditation persona. A dispatched meditation at the natural
+boundary of a working session may explore freely without being scheduled or
+judged by this protocol, and can end without proposing an improvement.
 
 When investigating a recurring problem, a successful pattern, or whether an
 earlier improvement worked, selectively consult relevant execution logs, Git

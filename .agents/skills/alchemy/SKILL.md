@@ -51,7 +51,7 @@ At meaningful checkpoints and before declaring a broad or multi-part goal comple
 
 For a long-running goal seeking a causal explanation, use `fundamental-reasoning` to keep local results aligned with the target and revisit the integrated model when evidence changes its foundations or reach.
 
-During sustained work, use `continuous-improvement` when meaningful results or recurring friction call the effectiveness of the current reasoning, retrieval, experiments, collaboration, or integration into question. Update the existing method or technical owner when a concrete improvement is supported; keep productive work moving and do not create a separate reflection task by default.
+During sustained work, use `continuous-improvement` when meaningful results or recurring friction call the effectiveness of the current reasoning, retrieval, experiments, collaboration, or integration into question. Update the existing method or technical owner when a concrete improvement is supported. This evidence-based improvement practice is separate from the open-ended Meditator role in [cognitive roles](../cognitive-roles/SKILL.md), which a runner may dispatch at a normal working-session boundary.
 
 Keep run notes, command output, or source snapshots only when they help someone reproduce or review work. A short goal needs no mission file or plan.
 

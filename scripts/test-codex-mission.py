@@ -29,6 +29,9 @@ from pathlib import Path
 counter = Path(os.environ["FAKE_CODEX_COUNTER"])
 turn = int(counter.read_text() or "0") + 1 if counter.exists() else 1
 counter.write_text(str(turn))
+prompt_log = Path(os.environ["FAKE_CODEX_PROMPTS"])
+with prompt_log.open("a", encoding="utf-8") as prompts:
+    prompts.write(sys.argv[-1] + "\n---TURN---\n")
 mode = os.environ["FAKE_CODEX_MODE"]
 mission = Path(os.environ["FAKE_MISSION_FILE"])
 if mode == "loop" and turn == 2:
@@ -63,11 +66,12 @@ class DisposableMissionLoop(unittest.TestCase):
         fake.write_text(FAKE_CODEX, encoding="utf-8")
         fake.chmod(0o755)
         self.counter = self.base / "turn-count"
+        self.prompts = self.base / "prompts.txt"
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
-    def run_loop(self, mode: str, *, extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    def run_loop(self, mode: str, *, role: str = "auto", extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
         environment = dict(os.environ)
         environment.update(
             {
@@ -75,13 +79,14 @@ class DisposableMissionLoop(unittest.TestCase):
                 "FAKE_CODEX_COUNTER": str(self.counter),
                 "FAKE_CODEX_MODE": mode,
                 "FAKE_MISSION_FILE": str(self.mission),
+                "FAKE_CODEX_PROMPTS": str(self.prompts),
                 "PATH": f"{self.bin}{os.pathsep}{environment['PATH']}",
             }
         )
         if extra_env:
             environment.update(extra_env)
         return subprocess.run(
-            [sys.executable, str(SCRIPT), "--root", str(self.root), "--mission-id", "demo"],
+            [sys.executable, str(SCRIPT), "--root", str(self.root), "--mission-id", "demo", "--role", role],
             check=False,
             capture_output=True,
             text=True,
@@ -97,6 +102,30 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.turn_count(), 2)
         self.assertIn("Status: Complete", self.mission.read_text(encoding="utf-8"))
+
+    def test_role_dispatch_alternates_and_meditation_gets_prior_session(self) -> None:
+        result = self.run_loop("loop", extra_env={"ALCHEMY_LOG_SEGMENT_BYTES": "1"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        prompts = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")
+        self.assertIn("cognitive role for this turn is **researcher**", prompts[0])
+        self.assertIn("cognitive role for this turn is **meditator**", prompts[1])
+        self.assertIn("immediately preceding retained session is in `", prompts[1])
+        self.assertIn("segment files (newest first if there are several)", prompts[1])
+
+    def test_explicit_reviewer_checkpoint_returns_to_researcher(self) -> None:
+        first = self.run_loop("pause", extra_env={"ALCHEMY_LOG_SEGMENT_BYTES": "1"})
+        self.assertEqual(first.returncode, 75, first.stderr)
+        self.mission.write_text("# Demo\nStatus: Active\n", encoding="utf-8")
+        second = self.run_loop("pause", role="reviewer")
+        self.assertEqual(second.returncode, 75, second.stderr)
+        self.assertIn("cognitive role for this turn is **reviewer**", self.prompts.read_text(encoding="utf-8"))
+        prompts = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")
+        self.assertIn("immediately preceding retained session is in `", prompts[1])
+        self.mission.write_text("# Demo\nStatus: Active\n", encoding="utf-8")
+        third = self.run_loop("pause")
+        self.assertEqual(third.returncode, 75, third.stderr)
+        prompts = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")
+        self.assertIn("cognitive role for this turn is **researcher**", prompts[-2])
 
     def test_paused_mission_stops_after_current_turn(self) -> None:
         result = self.run_loop("pause")

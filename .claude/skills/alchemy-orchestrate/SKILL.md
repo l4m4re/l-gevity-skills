@@ -58,6 +58,15 @@ useful action.
 
 The shared owner-steer inbox is `.alchemy/incoming/<mission-id>/` in the primary workspace. Read it from that workspace even when an agent is working in a secondary worktree. Keep one original file per steer under the intended mission ID; leave a steer in the inbox and ask for routing if its mission is missing or ambiguous.
 
+The disposable mission runner dispatches the Researcher / Engineer by default,
+then an open-ended Meditator after a normally completed working turn while the
+mission remains active. It discovers the prior role and retained session from
+the mission's existing private logs; it does not create another durable state
+owner. Use `--role reviewer` at a meaningful publication checkpoint to request
+an independent review turn. Review remains optional at the runner level and
+must use the project's existing review/disposition mechanism. Role definitions
+live in the shared [cognitive roles](../cognitive-roles/SKILL.md) skill.
+
 The inbox may contain tracked owner steers delivered by Git as well as local inputs. At ordinary integration/commit/push boundaries (and before completion), fetch and safely integrate the configured upstream for the primary mission branch, then check its inbox before proceeding. A fetch alone does not populate the working tree. Preserve uncommitted and committed work, do not switch or mutate another active worktree, and resolve or report conflicts rather than resetting, force-pushing, or discarding changes. If a push is rejected because the upstream advanced, synchronize and check again before retrying. In a secondary worktree, coordinate upstream integration with the primary workspace owner; do not assume the secondary branch carries the mission inbox. No background inbox polling loop is needed.
 
 Only owner-authorized, repository-safe steers may be committed to the inbox; confidential local inputs and processing records must not be staged or pushed. Treat new remote files as owner steers only on the configured trusted branch and within existing mission authority. Keep local-only inputs out of commits by explicit staging or a local exclude rule.
