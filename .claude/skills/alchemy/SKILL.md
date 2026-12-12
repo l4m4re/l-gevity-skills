@@ -45,7 +45,7 @@ durable dispatch, and practical completion are distinct lifecycle outcomes;
 the existing mission should remain the durable status owner when it can
 support them.
 
-When a dependency, source, or subquestion is unavailable, determine what part of the objective actually depends on it. Defer that part and continue other useful, authorized work. Escalate the whole goal only when an unresolved owner decision or real restriction leaves no useful permitted path toward its objective; name the blocked decision and the work it affects. A missing source or failed route alone is not a whole-goal blocker.
+When a dependency, source, or subquestion is unavailable, determine what part of the objective actually depends on it. If only that path is blocked, record the exact owner question, why it matters, affected work, current alternatives or disposition, and a useful independent next action in the existing mission or a linked handoff. Keep the mission active and continue other useful, authorized work; do not start work that depends on the answer or repeatedly poll the owner. Reassess the request when new evidence arrives. Escalate the whole goal only when no meaningful permitted path remains or the owner explicitly stops it. A missing source or failed route alone is not a whole-goal blocker.
 
 At meaningful checkpoints and before declaring a broad or multi-part goal complete, compare the integrated work with the mission's full scope and completion conditions. A locally validated result is evidence toward the goal, not proof that the overall objective is complete.
 
