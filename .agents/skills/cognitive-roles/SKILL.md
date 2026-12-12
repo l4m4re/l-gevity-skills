@@ -61,9 +61,12 @@ unrelated pre-existing cleanup separate from disposition.
 Look beyond the local diff to the affected canonical owner and the links a
 reader would follow. If the owner has grown into a cumulative ledger, assess
 whether its current organization makes the knowledge usable. Sample adjacent
-sections proportionately rather than auditing the entire knowledge base.
-Distinguish an integration defect from a broader owner-level problem, and
-recommend a bounded synthesis or detour when warranted.
+sections proportionately rather than auditing the entire knowledge base. For
+a large owner, inspect its heading outline or another compact structural view
+alongside the relevant sections; local adjacency alone can conceal a
+document-wide accumulation pattern. Distinguish an integration defect from a
+broader owner-level problem, and recommend a bounded synthesis or detour when
+warranted.
 
 Notice recurring methodological problems and overlooked opportunities. When
 warranted, propose a bounded learning detour through the existing mission,
