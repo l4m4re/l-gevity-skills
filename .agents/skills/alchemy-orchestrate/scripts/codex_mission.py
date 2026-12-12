@@ -324,6 +324,16 @@ explore. You do not have an assigned mission task or required deliverable.
 If worthwhile learning merits a durable change, integrate it into its existing
 canonical owner and preserve unrelated work. An honest meditation may end
 without a change or report."""
+    elif role == "reviewer":
+        purpose = """First read the mission, its owner instructions, and its inbox. Apply the
+Alchemy lifecycle and steering instructions. Resolve clear owner steers before
+other work; stop for ambiguous steers that need owner routing. Independently
+review the current coherent work or evidence at this publication checkpoint.
+Inspect the actual changes and the reasoning, evidence, and verification that
+support them; assess fit with the owner's purpose and report material findings
+through the existing review/disposition mechanism. Keep the review independent
+and proportionate. Do not take over implementation or continue the next mission
+step. If there is no reviewable result, say so and stop without inventing one."""
     else:
         purpose = """First read the mission, its owner instructions, and its inbox. Apply the
 Alchemy lifecycle and steering instructions. Resolve clear owner steers before
