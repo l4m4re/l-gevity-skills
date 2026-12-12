@@ -24,6 +24,8 @@ from typing import Any
 
 MISSION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 TERMINAL_CODES = {"paused": 75, "complete": 0, "escalation": 76}
+# The shell driver continues only after a successful, still-active step.
+STEP_CONTINUE = 10
 DEFAULT_SEGMENT_BYTES = 50 * 1024 * 1024
 DEFAULT_RETENTION_BYTES = 1024 * 1024 * 1024
 LOG_SEGMENT_PATTERN = re.compile(r"segment-[0-9]{4}\.log(?:\.gz)?\Z")
@@ -315,6 +317,18 @@ def turn_prompt(
         if prior_session is not None and prior_turn is not None and role in {"reviewer", "meditator"}
         else ""
     )
+    if role == "developer":
+        return f"""Continue the maintenance mission {mission_id} as its Developer-Trainer.
+
+Read the tracked mission, owner instructions and incoming steers. You are the
+external experimenter, not a subject of the ordinary cognitive role cycle.
+Choose the next useful development or behavioral experiment from the evidence.
+Invoke individual subject sessions when useful, observe their actual behavior,
+and integrate justified improvements. Do not start a competing autonomous
+loop on this maintenance mission or assume a scientific subject's assignment.
+Keep the mission status and durable continuity current; respect its authority,
+review, verification and steering boundaries. This invocation is one fresh
+Developer-Trainer session."""
     if role == "meditator":
         purpose = """First read the mission, its owner instructions, and its inbox to understand
 the current authority, constraints, and available history. Apply the Alchemy
@@ -371,7 +385,13 @@ def main() -> int:
     parser.add_argument("--enable", action="append", default=[])
     parser.add_argument("--role", choices=("auto", *sorted(COGNITIVE_ROLES)), default="auto",
                         help="dispatch a specific first role, or continue the retained learning cycle")
+    parser.add_argument("--step", action="store_true",
+                        help="run at most one session; exit 10 only to continue an active mission")
+    parser.add_argument("--developer", action="store_true",
+                        help="with --step, dispatch the external Developer-Trainer instead of a cognitive role")
     args = parser.parse_args()
+    if args.developer and (not args.step or args.role != "auto"):
+        parser.error("--developer requires --step and cannot be combined with an explicit role")
     if not MISSION_ID.fullmatch(args.mission_id):
         parser.error("mission ID must be a simple filename-safe identifier")
     root = args.root.resolve()
@@ -385,8 +405,10 @@ def main() -> int:
         parser.error("this optional helper requires POSIX process and signal behavior")
 
     request = StopRequest()
-    previous_role, prior_turn, prior_session = previous_session(root, args.mission_id)
-    role = args.role if args.role != "auto" else next_role(previous_role)
+    previous_role, prior_turn, prior_session = (
+        (None, None, None) if args.developer else previous_session(root, args.mission_id)
+    )
+    role = "developer" if args.developer else (args.role if args.role != "auto" else next_role(previous_role))
     mission_log: MissionLog | None = None
     try:
         mission_log = MissionLog(
@@ -399,6 +421,8 @@ def main() -> int:
     except (OSError, ValueError) as exc:
         print(f"warning: Alchemy mission logging disabled: {exc}", file=sys.stderr, flush=True)
     request.log = mission_log
+    if args.step and mission_log is None:
+        return finish("failed", 2, 0, "step mode requires retained session logging")
 
     def handle_signal(signum: int, _frame: Any) -> None:
         request.value = "pause" if hasattr(signal, "SIGUSR1") and signum == signal.SIGUSR1 else "stop"
@@ -467,9 +491,22 @@ def main() -> int:
                 return finish("paused", child_code, turns, log=mission_log)
             if child_code == 143:
                 return finish("stopped", child_code, turns, log=mission_log)
+            # Do not let a child failure masquerade as the shell continuation code.
+            if args.step and child_code == STEP_CONTINUE:
+                return finish("failed", 1, turns, "child exited with reserved step code 10", mission_log)
             return finish("failed", child_code, turns, log=mission_log)
         if mission_log is not None:
             mission_log.event("role_completed", mission=args.mission_id, turn=turns, role=role)
+        if args.step:
+            if mission_log is None or mission_log.disabled:
+                return finish("failed", 2, turns, "step logging incomplete", mission_log)
+            try:
+                status = mission_status(mission)
+            except (OSError, ValueError) as exc:
+                return finish("failed", 2, turns, str(exc), mission_log)
+            if status != "active":
+                return finish(status, TERMINAL_CODES[status], turns, log=mission_log)
+            return finish("active", STEP_CONTINUE, turns, log=mission_log)
         previous_role, prior_turn = role, turns
         prior_session = mission_log.run_dir if mission_log is not None else prior_session
         role = next_role(role)

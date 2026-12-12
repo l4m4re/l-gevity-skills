@@ -42,6 +42,8 @@ elif mode in {"pause", "escalation"}:
     mission.write_text(f"# Demo\nStatus: {value}\n", encoding="utf-8")
 elif mode == "failure":
     raise SystemExit(7)
+elif mode == "reserved_failure":
+    raise SystemExit(10)
 elif mode == "sleep":
     time.sleep(0.5)
 print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 1, "output_tokens": 1}}))
@@ -72,7 +74,7 @@ class DisposableMissionLoop(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary.cleanup()
 
-    def run_loop(self, mode: str, *, role: str = "auto", extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    def run_loop(self, mode: str, *, role: str = "auto", extra_env: dict[str, str] | None = None, flags: tuple[str, ...] = ()) -> subprocess.CompletedProcess[str]:
         environment = dict(os.environ)
         environment.update(
             {
@@ -87,7 +89,7 @@ class DisposableMissionLoop(unittest.TestCase):
         if extra_env:
             environment.update(extra_env)
         return subprocess.run(
-            [sys.executable, str(SCRIPT), "--root", str(self.root), "--mission-id", "demo", "--role", role],
+            [sys.executable, str(SCRIPT), "--root", str(self.root), "--mission-id", "demo", "--role", role, *flags],
             check=False,
             capture_output=True,
             text=True,
@@ -204,6 +206,35 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertEqual(result.returncode, 75, result.stderr)
         self.assertTrue(legacy.is_file())
         self.assertIn(f"including {legacy.stat().st_size} unowned bytes", result.stderr)
+
+    def test_steps_resume_role_handoff_across_processes(self) -> None:
+        first = self.run_loop("loop", flags=("--step",))
+        self.assertEqual(first.returncode, 10, first.stderr)
+        self.assertEqual(self.turn_count(), 1)
+        second = self.run_loop("loop", flags=("--step",))
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(self.turn_count(), 2)
+        prompts = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")
+        self.assertIn("**researcher**", prompts[0])
+        self.assertIn("**meditator**", prompts[1])
+        self.assertIn("immediately preceding completed session was turn 1 (researcher)", prompts[1])
+
+    def test_developer_steps_do_not_alternate(self) -> None:
+        first = self.run_loop("loop", flags=("--step", "--developer"))
+        self.assertEqual(first.returncode, 10, first.stderr)
+        second = self.run_loop("loop", flags=("--step", "--developer"))
+        self.assertEqual(second.returncode, 0, second.stderr)
+        prompts = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")
+        self.assertTrue(all("external experimenter" in prompt for prompt in prompts[:2]))
+        self.assertNotIn("cognitive role for this turn", prompts[0])
+        self.assertNotIn("cognitive role for this turn", prompts[1])
+
+    def test_step_preserves_stop_and_failure_codes(self) -> None:
+        for mode, expected in (("reserved_failure", 1), ("failure", 7), ("pause", 75), ("escalation", 76)):
+            with self.subTest(mode=mode):
+                self.mission.write_text("# Demo\nStatus: Active\n", encoding="utf-8")
+                result = self.run_loop(mode, flags=("--step",))
+                self.assertEqual(result.returncode, expected, result.stderr)
 
     def test_operator_pause_signal_waits_for_current_turn(self) -> None:
         environment = dict(os.environ)
