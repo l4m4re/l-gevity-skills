@@ -24,9 +24,12 @@ description: >-
 > 2. **Compare before and after.** Intuition is not a metric.
 > 3. **Conform when semantics match.** Reusing an existing pattern shrinks D
 >    globally only when the semantics, lifecycle, and constraints actually fit.
-> 4. **Remove over mitigate, safely.** Removing a subsystem or special case beats
->    handling it when functionality, migration, rollback, and external
->    constraints permit removal.
+> 4. **Replace obsolete structure safely.** Before adding a replacement,
+>    inspect its existing implementation and callers. When the old path is no
+>    longer needed and functionality, migration, rollback, and external
+>    constraints permit removal, delete it in the same coherent change instead
+>    of keeping parallel implementations. Git history preserves the prior
+>    version; retain only data or evidence that still has a current owner.
 
 ---
 

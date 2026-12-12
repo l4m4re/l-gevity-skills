@@ -21,9 +21,12 @@ shape future work, without accumulating rules or process.
 >    failing without the rule before calling it enforced; a check never seen
 >    to fail is a hypothesis, not a safeguard. If automation is infeasible or too costly,
 >    record why and add the smallest useful prose rule.
-> 2. **Density Over Volume**: Prefer replacing, merging, or tightening existing
->    rules before adding new ones. Prune only rules proven obsolete,
->    contradicted, or owned elsewhere.
+> 2. **Revise Before Adding**: Before appending guidance, inspect its current
+>    owner and identify why the existing instruction did not change behavior.
+>    Replace, merge, or remove ineffective and superseded wording in place;
+>    use Git history for prior versions, not as a reason to keep them in the
+>    current skill. Add only a distinct instruction that changes an observable
+>    decision.
 > 3. **Root-Cause Focus**: Do not preserve a symptom as the rule. Trace the
 >    error to its root cause (e.g., misunderstood framework, missing boundary
 >    rule) and fix the most upstream reusable guidance.
@@ -131,8 +134,9 @@ When investigating a recurring problem, a successful pattern, or whether an
 earlier improvement worked, selectively consult relevant execution logs, Git
 history, prior decisions, and accumulated knowledge. Check whether the prior
 intervention addressed the cause and whether later behavior improved; revise
-earlier conclusions when new evidence warrants it. Keep historical retrieval
-proportionate to its expected value.
+earlier conclusions when new evidence warrants it. If logs are absent, state
+that limit and use direct execution results and Git history instead. Keep
+historical retrieval proportionate to its expected value.
 
 Evaluate process improvements against the scenario that motivated them. Compare
 the actual time and repeated work with the verification and review outcome;
