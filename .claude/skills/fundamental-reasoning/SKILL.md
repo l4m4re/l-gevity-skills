@@ -15,11 +15,10 @@ is a useful explanation, not a required report format.
 
 ## Reason from the target
 
-Keep the original question visible as local work proceeds. Before extending a
-tractable subproblem, ask what it constrains about the target and what result
-would change the explanation. Stop or redirect work that only improves a proxy,
-comparator, or numerical implementation without discriminating among plausible
-accounts.
+Keep the original question visible as local work proceeds. Choose subproblems
+whose possible results can clarify the target or distinguish plausible
+accounts. A proxy, comparator, or implementation can still be useful for
+exploration when its relationship to the target is kept explicit.
 
 Separate the direction of explanation:
 
@@ -34,6 +33,18 @@ Separate the direction of explanation:
 - **Comparators** are external or conventional models used to test a limited
   consequence. Keep their assumptions attached and do not silently make them
   premises of the target explanation.
+
+Move freely in either direction through the relationships. Derive forward
+from premises, work backward from a known outcome, and compare sideways across
+related results. During exploration, algebraic rearrangement, factorization,
+dimensional or numerical scale estimates, and alternative geometric
+interpretations can reveal useful candidate connections before one is uniquely
+derived. Treat a measured value, known constant, or desired behavior used this
+way as an explicit input, calibration, or diagnostic constraint; do not also
+count it as an independently predicted output. A closed network of relations
+can reveal consistency, contradiction, redundancy, a missing scale, or a
+missing physical link. Closure is useful structure, but it does not by itself
+provide independent validation.
 
 Search accumulated knowledge across disciplines, abstraction levels, and
 earlier investigations, including negative findings. Use textual search and,
