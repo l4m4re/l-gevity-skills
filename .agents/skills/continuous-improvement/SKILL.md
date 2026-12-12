@@ -134,12 +134,13 @@ intervention addressed the cause and whether later behavior improved; revise
 earlier conclusions when new evidence warrants it. Keep historical retrieval
 proportionate to its expected value.
 
-Place each durable lesson with its existing owner:
+Place each durable lesson with its existing owner. Alchemy learns in its
+skills: when evidence shows a transferable agent capability, update the
+canonical generic skill that owns it, then update the consumer's pin. Keep
+project-specific procedures and routes in the consumer's guidance.
 
 - Domain findings belong in canonical project knowledge.
 - Project-specific method belongs in project guidance.
-- Transferable agent behavior belongs in its canonical generic skill, using
-  the consumer-to-library promotion path above.
 - Tools, dependencies, and environment behavior belong with their current
   technical owner.
 
