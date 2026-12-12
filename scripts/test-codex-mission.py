@@ -112,6 +112,12 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertIn("immediately preceding completed session was turn 1 (researcher)", prompts[1])
         self.assertIn("segment files in numeric order", prompts[1])
         self.assertIn("role_dispatched` and `role_completed` events", prompts[1])
+        self.assertIn("You do not have an assigned mission task", prompts[1])
+        self.assertIn("resolve clear owner steers", prompts[1])
+        self.assertIn("Status:` line current", prompts[1])
+        meditator_prompt = " ".join(prompts[1].split())
+        self.assertNotIn("Perform the next useful coherent mission step", meditator_prompt)
+        self.assertIn("Perform the next\nuseful coherent mission step", prompts[0])
 
     def test_explicit_reviewer_checkpoint_returns_to_researcher(self) -> None:
         first = self.run_loop("pause", extra_env={"ALCHEMY_LOG_SEGMENT_BYTES": "1"})

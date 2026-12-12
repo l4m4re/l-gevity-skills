@@ -314,19 +314,31 @@ def turn_prompt(
         if prior_session is not None and prior_turn is not None and role in {"reviewer", "meditator"}
         else ""
     )
+    if role == "meditator":
+        purpose = """First read the mission, its owner instructions, and its inbox to understand
+the current authority, constraints, and available history. Apply the Alchemy
+lifecycle and steering instructions: resolve clear owner steers that affect
+this mission, and stop for ambiguous steers that need owner routing. Then let
+the Meditator persona and your own curiosity guide what, if anything, you
+explore. You do not have an assigned mission task or required deliverable.
+If worthwhile learning merits a durable change, integrate it into its existing
+canonical owner and preserve unrelated work. An honest meditation may end
+without a change or report."""
+    else:
+        purpose = """First read the mission, its owner instructions, and its inbox. Apply the
+Alchemy lifecycle and steering instructions. Resolve clear owner steers before
+other work; stop for ambiguous steers that need owner routing. Perform the next
+useful coherent mission step, integrate its result into the existing canonical
+owners, and preserve unrelated work."""
     return f"""Continue Alchemy mission `{mission_id}` in this fresh Codex context.
 
 Your cognitive role for this turn is **{role}**. Read the matching persona in
 `.agents/skills/cognitive-roles/SKILL.md` and let that purpose shape your work.
 {previous}
+{purpose}
 
-First read `.alchemy/missions/{mission_id}.md`, its owner instructions, and
-`.alchemy/incoming/{mission_id}/`. Apply the Alchemy lifecycle and steering
-instructions. Resolve clear owner steers before other work; stop for ambiguous
-steers that need owner routing. Perform the next useful coherent mission step,
-integrate its result into the existing canonical owners, and preserve unrelated
-work. This invocation is one turn; leave durable continuity in the existing
-mission and knowledge owners, not in new runtime state.
+This invocation is one turn; leave durable continuity in the existing mission
+and knowledge owners, not in new runtime state.
 
 Keep the mission's single `Status:` line current: use `Active` while work
 remains, `Paused` when the owner has paused it, `Complete` when its objective is
