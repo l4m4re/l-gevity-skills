@@ -309,14 +309,22 @@ def turn_prompt(
     prior_turn: int | None,
     prior_session: Path | None,
 ) -> str:
-    previous = (
-        f"The immediately preceding completed session was turn {prior_turn} ({prior_role}) "
-        f"in `{prior_session}`. Read its segment files in numeric order; they may be rotated "
-        "or compressed. Locate that turn's `role_dispatched` and `role_completed` events and "
-        "inspect the stdout/stderr records between those boundaries.\n\n"
-        if prior_session is not None and prior_turn is not None and role in {"reviewer", "meditator"}
-        else ""
-    )
+    previous = ""
+    if prior_session is not None and prior_turn is not None and role == "reviewer":
+        previous = (
+            f"The immediately preceding completed session was turn {prior_turn} ({prior_role}) "
+            f"in `{prior_session}`. Read its segment files in numeric order; they may be rotated "
+            "or compressed. Locate that turn's `role_dispatched` and `role_completed` events and "
+            "inspect the stdout/stderr records between those boundaries.\n\n"
+        )
+    elif prior_session is not None and prior_turn is not None and role == "meditator":
+        previous = (
+            f"The immediately preceding completed session was turn {prior_turn} ({prior_role}) "
+            f"in `{prior_session}`. Its segment files may be rotated or compressed. You may "
+            "explore this history if curiosity leads there, alongside the mission's broader "
+            "history, knowledge, tools, and skills. It does not have to be the focus of "
+            "meditation.\n\n"
+        )
     if role == "developer":
         return f"""Continue the maintenance mission {mission_id} as its Developer-Trainer.
 
