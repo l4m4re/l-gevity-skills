@@ -131,6 +131,17 @@ dated expiry step.
 
 ## 6. Decisions
 
+### Avoid duplicate execution
+
+Before retaining the same validator or regression suite at multiple Git
+stages, compare what each run newly proves. If the owner has already run a
+relevant check against unchanged inputs and a later hook only repeats it,
+replace the duplicate execution with a lightweight check that the required
+review or verification decision is present and still applies to the published
+result. Keep the underlying command available for targeted use. Repeat a check
+when its inputs, environment, dependencies, or failure boundary changed, or
+when a distinct CI or deployment boundary needs its own evidence.
+
 Choose one decision per gate. A decision that cannot satisfy its guard is not that
 decision.
 

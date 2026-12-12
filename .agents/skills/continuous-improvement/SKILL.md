@@ -134,6 +134,12 @@ intervention addressed the cause and whether later behavior improved; revise
 earlier conclusions when new evidence warrants it. Keep historical retrieval
 proportionate to its expected value.
 
+Evaluate process improvements against the scenario that motivated them. Compare
+the actual time and repeated work with the verification and review outcome;
+retain the change only when it reduces avoidable effort without weakening
+confidence. If execution logs are unavailable, say so and use direct command
+results and Git history as the available evidence.
+
 Place each durable lesson with its existing owner. Alchemy learns in its
 skills: when evidence shows a transferable agent capability, update the
 canonical generic skill that owns it, then update the consumer's pin. Keep

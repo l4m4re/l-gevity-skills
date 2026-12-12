@@ -39,6 +39,22 @@ pyramid ratio, coverage target, or preferred tool.
    environments, and accepted residual risk instead of silently marking them
    covered.
 
+## Verification ownership and reuse
+
+The implementing agent owns a proportionate verification decision: select and
+run the smallest checks that address the changed behavior, inspect the result,
+and state relevant limits. Do not use a successful command as a substitute for
+the requirement's outcome or an independent review when one is warranted.
+
+At integration and publication, compare the verified inputs with the actual
+result. Reuse evidence when the changed behavior, dependencies, and execution
+conditions it covers have not materially changed, including after a rebase that
+preserves the reviewed tree. For unrelated integration changes, inspect the
+delta and retain the evidence that still applies; rerun only the affected
+checks. A hook should not repeat a check solely because the lifecycle reached a
+later Git stage. Keep useful validators available for deliberate manual or CI
+use even when they are not automatic commit or push gates.
+
 ## Boundary
 
 Use this skill after a requirement or remediation increment has usable

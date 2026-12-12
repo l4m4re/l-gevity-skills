@@ -19,6 +19,16 @@ Coordinate through normal agent messages and readable notes. A plan, JSON handof
 
 The lead reads the substantive result and the changed files, resolves conflicts, and decides what to integrate. Do not accept a scientific claim merely because an agent or script returned success. Use independent review for consequential derivations, Theory changes, and important implementation changes.
 
+Review a coherent integration unit before publication. The reviewer checks the
+owner's intent, the actual diff, proportionate verification and its limits,
+and any remaining error or unsupported conclusion. Do not mechanically review
+every intermediate commit. Keep acceptance attached to the reviewed result in
+the project's normal review or commit mechanism. Before reusing it after
+integration or rebase, inspect the delta: an unchanged reviewed result retains
+its review, while a material change to it needs renewed review. Do not repeat
+verification or invalidate review for an unrelated change that leaves their
+inputs and reviewed result intact.
+
 ## Workspaces and Git
 
 Keep existing user changes safe. A clean repository is not a general precondition. Use the primary workspace for sequential work. A new mission, branch, agent, reviewer, or work package does not by itself justify another worktree. Create one only when independent concurrent work needs branch or filesystem isolation.

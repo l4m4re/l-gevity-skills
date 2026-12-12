@@ -65,6 +65,7 @@ At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in 
 | structural-simplification | [Guide](.documentation/READ-structural-simplification.md) |
 | system-optimization | [Guide](.documentation/READ-system-optimization.md) |
 | test-strategy | [Guide](.documentation/READ-test-strategy.md) |
+| markdown-authoring | [Skill](.agents/skills/markdown-authoring/SKILL.md) |
 | zero-copy-requirements | [Guide](.documentation/READ-zero-copy-requirements.md) |
 
 Operational instructions live in .agents/skills/ and its mirrored .claude/skills/ tree.
