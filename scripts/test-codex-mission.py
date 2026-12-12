@@ -113,8 +113,9 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertIn("cognitive role for this turn is **researcher**", prompts[0])
         self.assertIn("cognitive role for this turn is **meditator**", prompts[1])
         self.assertIn("immediately preceding completed session was turn 1 (researcher)", prompts[1])
-        self.assertIn("segment files in numeric order", prompts[1])
-        self.assertIn("role_dispatched` and `role_completed` events", prompts[1])
+        self.assertIn("You may explore this history if curiosity leads there", prompts[1])
+        self.assertIn("It does not have to be the focus of meditation", prompts[1])
+        self.assertNotIn("Read its segment files in numeric order", prompts[1])
         self.assertIn("You do not have an assigned mission task", prompts[1])
         self.assertIn("resolve clear owner steers", prompts[1])
         self.assertIn("Status:` line current", prompts[1])
@@ -131,6 +132,7 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertIn("cognitive role for this turn is **reviewer**", self.prompts.read_text(encoding="utf-8"))
         prompts = self.prompts.read_text(encoding="utf-8").split("\n---TURN---\n")
         self.assertIn("immediately preceding completed session was turn 1 (researcher)", prompts[1])
+        self.assertIn("Read its segment files in numeric order", prompts[1])
         reviewer_prompt = " ".join(prompts[1].split())
         self.assertIn("Independently review the current coherent work", reviewer_prompt)
         self.assertIn("existing review/disposition mechanism", reviewer_prompt)
@@ -218,6 +220,7 @@ class DisposableMissionLoop(unittest.TestCase):
         self.assertIn("**researcher**", prompts[0])
         self.assertIn("**meditator**", prompts[1])
         self.assertIn("immediately preceding completed session was turn 1 (researcher)", prompts[1])
+        self.assertIn("You may explore this history if curiosity leads there", prompts[1])
 
     def test_developer_steps_do_not_alternate(self) -> None:
         first = self.run_loop("loop", flags=("--step", "--developer"))
