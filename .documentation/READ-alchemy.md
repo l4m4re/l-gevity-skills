@@ -17,6 +17,8 @@ A long-running goal may use one tracked mission for its objective, current integ
 
 During sustained work, use `continuous-improvement` when meaningful outcomes or recurring friction suggest the current investigative or integration method should change. Keep that reflection proportionate, place lessons with their existing owners, and do not create a parallel report or goal.
 
+For source-backed work, start from the mission, linked canonical owner, or named source. Search likely owners and inspect relevant headings or bounded passages; broaden to corpus-wide search or history when a specific evidence gap remains. Avoid dumping whole ledgers, directories, or logs when a focused query can answer the question. Treat indexes and history as navigation, then reason from the canonical readable source. This is a preference, not a required call sequence or output limit.
+
 At each meaningful boundary of an active mission, check .alchemy/incoming/<mission-id>/ in the primary workspace for owner steers. Update the mission definition only when its current objectives, requirements, or constraints change; keep original steers and processing provenance separately under .local/steering/<mission-id>/.
 
 The coordinating agent chooses whether delegation helps. Important changes benefit from independent review of the actual work. Preserve user changes and use Git for recovery and history.

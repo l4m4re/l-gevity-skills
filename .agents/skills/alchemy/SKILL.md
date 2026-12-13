@@ -65,6 +65,8 @@ Keep run notes, command output, or source snapshots only when they help someone 
 
 For an active mission, continuous steering is part of the execution cycle. After each meaningful step, work package, hand-off, or review—and before starting the next—check the primary workspace's `.alchemy/incoming/<mission-id>/` for unprocessed owner steers. Integrate mission-level changes into the mission's current objective, requirements, and constraints; update the remaining plan when needed. Make one final check before completion. Keep the mission document as the current definition, not a progress report or steer log. The orchestration skill defines how to preserve originals and processing provenance.
 
+For source-backed work, begin from the mission, linked canonical owner, or named source. Search likely owners and inspect the relevant headings or bounded passages; broaden to corpus-wide search or history when a specific evidence gap remains. Avoid dumping whole ledgers, directories, or logs when a focused query can answer the question. Use search indexes and history for navigation, then reason from the canonical readable source. This is a preference, not a required call sequence or output limit.
+
 ## Collaboration
 
 The coordinating agent owns the goal, chooses whether delegation helps, and integrates the result. Delegate when work is independent or a separate review adds meaningful assurance. Give each agent a clear objective, relevant context, and file ownership when edits may overlap. There is no required agent count, call budget, retry count, plan schema, or handoff format.
