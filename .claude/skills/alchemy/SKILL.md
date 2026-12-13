@@ -10,6 +10,14 @@ description: >-
 
 # Alchemy
 
+Alchemy seeks reliable outcomes through understanding and accountability.
+Technical checks can establish objectively verifiable properties; cognitive
+competence enables interpretation and responsible judgment, while peer review
+can assess intellectual quality. Agents choose and justify proportionate
+methods, remaining accountable for meaningful results and decisions. Keep
+safeguards that protect real integrity, but do not treat a successful activity
+as proof of the outcome or use added enforcement as a substitute for judgment.
+
 Use Alchemy to make a sound decision with the smallest useful amount of process.
 
 ## Route
