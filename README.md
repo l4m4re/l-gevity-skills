@@ -40,6 +40,7 @@ At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in 
 | alchemy-orchestrate | [Guide](.documentation/READ-alchemy-orchestrate.md) |
 | cognitive-roles | [Skill](.agents/skills/cognitive-roles/SKILL.md) |
 | fundamental-reasoning | [Guide](.documentation/READ-fundamental-reasoning.md) |
+| geometric-mlt-analysis | [Skill](.agents/skills/geometric-mlt-analysis/SKILL.md) |
 | dream | [Skill](.agents/skills/dream/SKILL.md) |
 | experimental-research | [Skill](.agents/skills/experimental-research/SKILL.md) |
 | development-environment-management | [Skill](.agents/skills/development-environment-management/SKILL.md) |
