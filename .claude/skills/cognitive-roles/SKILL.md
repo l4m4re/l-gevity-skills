@@ -7,6 +7,15 @@ description: >-
 
 # Cognitive roles
 
+When navigating an accumulated mission or long skill, read only the current
+objective, next action, and assigned role section before choosing a question;
+do not dump the full document or every nested heading first. `rg -m N` limits
+matches per file, so a directory-wide search can still return many results.
+First shortlist likely owners with `rg -l`, or cap total output after clipping
+each line, for example `rg ... | cut -c1-240 | head -n 8`. Then inspect one
+focused section at a time and widen the search only when a specific evidence
+gap remains.
+
 These are perspectives and purposes, not separate catalogues of knowledge.
 Each role can use the applicable shared skills, tools, and project context.
 The mission and existing authority boundaries remain in force.
