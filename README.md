@@ -58,6 +58,7 @@ At each meaningful mission boundary, check `.alchemy/incoming/<mission-id>/` in 
 | requirements-grounding | [Guide](.documentation/READ-requirements-grounding.md) |
 | requirements-topology | [Guide](.documentation/READ-requirements-topology.md) |
 | requirements-traceability | [Guide](.documentation/READ-requirements-traceability.md) |
+| research-publication | [Guide](.agents/skills/research-publication/SKILL.md) |
 | structural-simplification | [Guide](.documentation/READ-structural-simplification.md) |
 | system-optimization | [Guide](.documentation/READ-system-optimization.md) |
 | test-strategy | [Guide](.documentation/READ-test-strategy.md) |
