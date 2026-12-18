@@ -60,6 +60,11 @@ observable result, scientific status, and why the result changes or narrows the
 next step. A negative result can be compelling when it rules out a tempting
 route or makes the remaining test clearer.
 
+When an example comes from an actively evolving branch, link to the immutable
+commit or archived result used for the claim, not only to the moving branch.
+Name that snapshot when a reader could otherwise mistake it for the branch's
+latest state.
+
 Consider the audiences that can evaluate the work from different angles. A
 disciplinary researcher needs the scientific motivation, relationship to
 existing work, methods, result, and open discriminator. A researcher in an
