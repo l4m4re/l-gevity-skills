@@ -40,6 +40,12 @@ operationally, distinguish durable system-level learning from model-weight
 updates or persistent internal memory, and bound claims to the domains and
 observations examined.
 
+To make functional specialization legible, illustrate an observed handoff in
+one research episode: which role framed or routed the bounded question, what
+work another role carried out, and what review or disposition followed. Point
+to the record. Role labels alone do not establish internal cognitive modules
+or individual-level specialization.
+
 To support a competency-development claim, show an observed failure or gap, the
 change made to shared instructions or tools, and what a later context did.
 Treat one corrected route as local evidence about the system's response, not
