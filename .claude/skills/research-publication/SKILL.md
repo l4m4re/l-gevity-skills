@@ -9,9 +9,11 @@ description: >-
 
 # Research Publication
 
-Make the public release usable by a new reader who has no private workspace,
-credentials, or personal context. Keep project-specific scientific content in
-the project; this skill guides the publication boundary and evidence.
+Make a public research release understandable and useful to a reader who has
+no private workspace, credentials, or personal context. Explain why the work is
+interesting and what a reader can learn or do with it; use verification to
+support that account. Keep project-specific science in the project and
+reusable publication practice here.
 
 ## Establish the publication contract
 
@@ -28,12 +30,77 @@ canonical scientific explanation and uncertainty in their existing owners,
 not duplicated in a release checklist.
 
 When an AI research environment is itself part of the research, describe its
-tasks, tools, procedures, and observable records. Attribute results to agent
-work only when the evidence supports that attribution; an offline replay can
-verify an artifact or calculation without proving that an agent produced it.
-Define what learning means operationally, distinguish it from model-weight
-updates, and bound claims about specialization, competence, and transfer to the
-domains and observations actually examined.
+tasks, tools, procedures, and observable records. Use concrete records to
+illustrate continuity, functional role specialization, competency development,
+or transfer, and identify whether the evidence is about the agent-and-workspace
+system or an individual agent. Attribute scientific results to agent work only
+when the evidence supports it; an offline replay can verify an artifact or
+calculation without proving that an agent produced it. Define learning
+operationally, distinguish durable system-level learning from model-weight
+updates or persistent internal memory, and bound claims to the domains and
+observations examined.
+
+## Explain why the work is interesting
+
+Write the public introduction for readers who do not already share the
+project's vocabulary or motivation. In its opening, answer in plain language:
+
+- What scientific or methodological question motivates the programme?
+- What is the programme's distinctive research move relative to established
+  approaches, and what sources support that comparison?
+- What has the work learned so far, including a concrete result or useful
+  negative result?
+- What important question remains, and where could a reader explore, reproduce,
+  or contribute next?
+
+Describe a research aim as an aim. Do not claim novelty or superiority without
+comparison evidence. Select a small number of examples from canonical reports
+or executable research records. For each, connect the question, method,
+observable result, scientific status, and why the result changes or narrows the
+next step. A negative result can be compelling when it rules out a tempting
+route or makes the remaining test clearer.
+
+Consider the audiences that can evaluate the work from different angles. A
+disciplinary researcher needs the scientific motivation, relationship to
+existing work, methods, result, and open discriminator. A researcher in an
+adjacent field needs the transferable question, inspectable records, and a
+clear account of what is observed. If the project studies its AI research
+environment, explain what the agents do and what the AI evidence may teach
+independently of the physical hypothesis.
+
+Keep uncertainty close to the claim it qualifies. Give readers a concise
+account of established, conditional, and unresolved work, then explain the
+programme's purpose and examples. Avoid repeating generic caveats until they
+obscure the question or result. Qualification should help a reader interpret
+the research, not replace the research story.
+
+Use a cold-reader check before polishing release mechanics: can a physicist
+state the research question, distinctive move, current result, and next
+discriminator? Can an AI or adjacent researcher identify the experiment's
+setup, observations, and contribution that remains interesting if the physical
+hypothesis fails? Revise the introduction if readers can only describe the
+software or its safeguards.
+
+## Compose the smallest useful editorial pass
+
+Use relevant Alchemy competencies as short editorial questions, not as a
+required research pipeline:
+
+- **Reader and outcome:** Who needs this account, what do they need to
+  understand, and what useful next action can they take?
+- **Explanatory through-line:** What connects the motivating question, the
+  proposed mechanism or method, the evidence, and the next discriminator?
+- **Observation and inference:** What did the source, experiment, or calculation
+  actually show under its declared assumptions, and what interpretation remains
+  open?
+- **Source ownership:** Which canonical project artifact owns the full claim or
+  derivation? Summarize it for readers and link to it instead of creating a
+  second scientific authority.
+
+These questions selectively apply audience grounding, fundamental reasoning,
+experimental observation, and source ownership. Do not generate a requirements
+graph, full research handoff, claim ledger, or extra publication report unless
+the reader task needs one. Write and evaluate the public account itself.
 
 ## Build the public path
 
@@ -53,7 +120,7 @@ may supplement research, but public reading, setup, and advertised reproduction
 must not depend on it. Do not copy restricted full text into public artifacts;
 metadata, access routes, and redistribution rights are separate facts.
 
-## Verify what readers are promised
+## Support the account with evidence
 
 Translate each reader task into executable evidence at the earliest useful
 layer: documentation/configuration checks, focused tests, representative
