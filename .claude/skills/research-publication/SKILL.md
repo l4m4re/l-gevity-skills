@@ -40,6 +40,11 @@ operationally, distinguish durable system-level learning from model-weight
 updates or persistent internal memory, and bound claims to the domains and
 observations examined.
 
+To support a competency-development claim, show an observed failure or gap, the
+change made to shared instructions or tools, and what a later context did.
+Treat one corrected route as local evidence about the system's response, not
+proof of durable individual learning or generalization.
+
 ## Explain why the work is interesting
 
 Write the public introduction for readers who do not already share the
